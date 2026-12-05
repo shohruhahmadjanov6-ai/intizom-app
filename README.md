@@ -42,6 +42,7 @@ Ma'lumotlar Neon Postgres'da, yuklangan fayllar (isbot rasmlari, ovozlar, sovg'a
 
 1. Vercel loyihasida **Storage** bo'limidan Neon (Postgres) va Blob (Private) ni ulang. `DATABASE_URL` va `BLOB_STORE_ID` o'zi qo'shiladi; Blob OIDC orqali ishlaydi, token kerak emas.
 2. **Admin sozlash (bir marta):** deploydan keyin darhol `https://SAYT/sozlash` ni oching, admin kodini (kamida 12 belgi) va Telegram username'ni kiriting. Kod bazada faqat xesh holida saqlanadi, admin panelning maxfiy manzili (`/panel-...`) bir marta ko'rsatiladi. Shundan keyin `/sozlash` butunlay yopiladi.
+   - Keyin admin panelni ilovaning o'zidan ochasiz: **Profil → Sozlamalar → Admin** (admin kodi so'raladi). Kodni birinchi to'g'ri kiritgan foydalanuvchi sayt egasi bo'ladi va bu band faqat unga ko'rinadi.
    - Muqobil: Environment Variables'da `ADMIN_CODE`, `ADMIN_PATH`, `ADMIN_TELEGRAM` berilsa, ular ustun turadi (masalan, kodni unutsangiz).
    - `COOKIE_SECURE` Vercel'da avtomatik yoqilgan.
 3. `main` ga har yangi commitda Vercel saytni o'zi yangilaydi. Jadvallar birinchi so'rovda avtomatik yaratiladi.
