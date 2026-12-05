@@ -6,7 +6,7 @@ set -euo pipefail
 PKG="$(cd "$(dirname "$0")/.." && pwd)"
 source "$PKG/deploy/sayt_tayyorla.sh"; sayt_tayyorla
 d=/var/backups/intizom/oldin-$(date +%F-%H%M); mkdir -p "$d"
-[[ -f /var/lib/intizom/intizom.db ]] && sqlite3 /var/lib/intizom/intizom.db ".backup $d/intizom.db" && echo "Zaxira: $d/intizom.db"
+if sudo -u postgres psql -lqt 2>/dev/null | cut -d'|' -f1 | grep -qw intizom; then sudo -u postgres pg_dump -Fc intizom > "$d/intizom.dump" && echo "Zaxira: $d/intizom.dump"; fi
 rm -rf /opt/intizom-next.old; [[ -d /opt/intizom-next ]] && cp -a /opt/intizom-next /opt/intizom-next.old
 rsync -a --delete --exclude data "$SRC"/ /opt/intizom-next/
 rm -rf /opt/intizom-next/deploy; cp -r "$PKG/deploy" /opt/intizom-next/deploy

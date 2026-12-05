@@ -15,13 +15,13 @@ fi
 PKG="$(cd "$(dirname "$0")/.." && pwd)"
 source "$PKG/deploy/sayt_tayyorla.sh"
 
-echo "== 1/7 Paketlar: Node.js 22, nginx, certbot, sqlite3, ufw"
+echo "== 1/7 Paketlar: Node.js 22, nginx, certbot, PostgreSQL, ufw"
 apt-get update -y
 if ! command -v node >/dev/null || ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)'; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y nodejs
 fi
-apt-get install -y nginx certbot python3-certbot-nginx sqlite3 ufw rsync curl
+apt-get install -y nginx certbot python3-certbot-nginx postgresql ufw rsync curl
 node -v
 sayt_tayyorla
 
@@ -43,6 +43,13 @@ if [[ ! -f /etc/intizom/intizom.env ]]; then
     [[ -n "$KOD" ]] && echo "Kod kamida 12 belgi bo'lsin (faqat harf, raqam va . _ @ ! % + = * -)."
     read -r -s -p "Admin kodi (kamida 12 belgi, ekranda ko'rinmaydi): " KOD; echo
   done
+  # Mahalliy PostgreSQL baza (DATABASE_URL tashqi berilsa, masalan Neon, o'shani ishlatadi)
+  if [[ -z "${DATABASE_URL:-}" ]]; then
+    DBP="$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+    sudo -u postgres psql -qc "CREATE ROLE intizom LOGIN PASSWORD '$DBP'" 2>/dev/null || sudo -u postgres psql -qc "ALTER ROLE intizom PASSWORD '$DBP'"
+    sudo -u postgres psql -qc "CREATE DATABASE intizom OWNER intizom" 2>/dev/null || true
+    DATABASE_URL="postgres://intizom:$DBP@127.0.0.1:5432/intizom"
+  fi
   YOL="/panel-$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   read -r -p "Ustozlar yozadigan Telegram username (@siz, masalan intizom_admin): " TG
   umask 077
@@ -50,6 +57,7 @@ if [[ ! -f /etc/intizom/intizom.env ]]; then
 PORT=8080
 HOSTNAME=127.0.0.1
 DATA_DIR=/var/lib/intizom
+DATABASE_URL=$DATABASE_URL
 ADMIN_CODE=$KOD
 ADMIN_PATH=$YOL
 ADMIN_TELEGRAM=${TG#@}
@@ -86,7 +94,7 @@ SSHP=$(ss -tlnpH 2>/dev/null | awk '/sshd/ {n=split($4,a,":"); print a[n]; exit}
 
 echo "== 7/7 Kundalik zaxira nusxa (03:30, 14 kun saqlanadi)"
 cat > /etc/cron.d/intizom-backup <<'EOF'
-30 3 * * * root d=/var/backups/intizom/$(date +\%F); mkdir -p $d && sqlite3 /var/lib/intizom/intizom.db ".backup $d/intizom.db" && tar -C /var/lib/intizom -czf $d/uploads.tgz uploads && find /var/backups/intizom -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
+30 3 * * * root d=/var/backups/intizom/$(date +\%F); mkdir -p $d && sudo -u postgres pg_dump -Fc intizom > $d/intizom.dump && tar -C /var/lib/intizom -czf $d/uploads.tgz uploads && find /var/backups/intizom -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
 EOF
 chmod 644 /etc/cron.d/intizom-backup
 
