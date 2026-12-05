@@ -1,0 +1,18 @@
+[Unit]
+Description=INTIZOM (Next.js)
+After=network.target
+
+[Service]
+User=intizom
+WorkingDirectory=/opt/intizom-next
+EnvironmentFile=/etc/intizom/intizom.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --no-warnings server.js
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/intizom /opt/intizom-next/.next/cache
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

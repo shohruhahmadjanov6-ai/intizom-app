@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+sayt/
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+.env
+.env.*
+*.env
+!deploy/intizom.env.example
+*.zip
+.DS_Store
+npm-debug.log*
