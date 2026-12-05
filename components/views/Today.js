@@ -66,7 +66,7 @@ export function Today() {
 
   return <>
     <main className="page">
-      <div className="top"><Av name={u.name} id={u.id} size={44} />
+      <div className="top"><Av name={u.name} id={u.id} av={u.av} size={44} />
         <div className="grow"><div className="tiny mute cap1">{dayName(new Date())}</div><h1 className="greet">{greet() + ', ' + u.name.split(' ')[0]}</h1></div>
         <Link className="coins" href="/sovgalar" title="Coin va sovg‘alar" style={{ textDecoration: 'none' }}><Ic n="coin" s={17} />{String(d.coins)}</Link>
         {d.streak ? <span className="streak" title="Kunlik seriya"><Ic n="flame" s={17} />{String(d.streak)}</span> : null}

@@ -30,7 +30,7 @@ export function Chats() {
         <div className="empty">{teacher ? 'Guruhingizga o‘quvchi qo‘shilgach, ular shu yerda chiqadi.' : 'Hali ustozga ulanmagansiz.'}</div>
         {teacher ? <Link className="btn" href="/guruhlar">O‘quvchi qo‘shish</Link> : <Link className="btn" href="/ulanish">Ustozga ulanish</Link>}
       </> : <div className="card list" style={{ padding: '4px 14px' }}>{d.chats.map((c) => (
-        <Link key={c.id} className="li" href={'/chat/' + c.id}><Av name={c.name} id={c.id} />
+        <Link key={c.id} className="li" href={'/chat/' + c.id}><Av name={c.name} id={c.id} av={c.av} />
           <div className="grow"><b>{c.name}</b><div className="small mute" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.last || c.grp || ''}</div></div>
           <div className="stack" style={{ alignItems: 'flex-end', gap: 4 }}><span className="tiny mute">{when(c.at)}</span>{c.unread ? <span className="badge">{c.unread}</span> : null}</div>
         </Link>))}</div>}
@@ -71,7 +71,7 @@ export function Chat({ otherId }) {
   const quick = teacher ? ['Barakalla! 👏', 'Qayta ishlab yuboring', 'Ertaga darsda ko‘ramiz'] : ['Savolim bor', 'Bajardim ✅', 'Muddatni cho‘zsa bo‘ladimi?'];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <div className="chathead"><Back href={teacher ? '/xabarlar' : '/chat'} /><Av name={d.other.name} id={d.other.id} />
+      <div className="chathead"><Back href={teacher ? '/xabarlar' : '/chat'} /><Av name={d.other.name} id={d.other.id} av={d.other.av} />
         <div className="grow"><b>{d.other.name}</b><div className="tiny mute">{teacher ? 'o‘quvchi' : 'ustoz · shaxsiy chat'}</div></div></div>
       <div style={{ padding: '0 12px' }}>{(d.openTasks || []).map((t) => (
         <div key={t.id} className="card violet row" style={{ marginTop: 10 }}>

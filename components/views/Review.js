@@ -22,7 +22,7 @@ export function Review({ id }) {
   return <>
     <main className="page">
       <div className="row"><Back href="/xabarlar" /><div className="grow"><div className="small mute">{s.grp}</div><h1 style={{ fontSize: 21 }}>{s.task}</h1></div>{rest.length ? <span className="pill violet">{`navbatda yana ${rest.length}`}</span> : null}</div>
-      <div className="card row"><Av name={s.student} id={s.student_id} size={46} /><div className="grow"><b>{s.student}</b>
+      <div className="card row"><Av name={s.student} id={s.student_id} av={s.av} size={46} /><div className="grow"><b>{s.student}</b>
         <div className="tiny mute meta"><span>{d.history.graded ? `o‘rtacha baho ${d.history.avg} (${d.history.graded} ta)` : 'birinchi bahosi'}</span><span className="mi streakt"><Ic n="flame" s={12} />{d.history.streak + ' kun'}</span></div></div>
         <Link className="btn ghost sm" href={'/chat/' + s.student_id}><Ic n="chat" s={16} />Chat</Link></div>
       <div className="row small wrap" style={{ gap: 6 }}><span className="pill"><Ic n="clock" s={13} />{'yuborildi ' + when(s.created)}</span>{s.late ? <span className="pill warn">kechikdi · coin yarmi</span> : <span className="pill ok">o‘z vaqtida</span>}
@@ -67,7 +67,7 @@ export function TaskStatus({ id }) {
         const r = await api('POST', `/api/teacher/tasks/${t.id}/remind`); toast(r.sent ? `${r.sent} o‘quvchiga shaxsiy chatda eslatma yuborildi ✓` : 'Hamma topshirgan'); }, { toastErr: true })}><Ic n="bell" s={18} />{`Topshirmaganlarga eslatma (${c.missing + c.redo})`}</button>
       <div className="card list" style={{ padding: '4px 14px' }}>{d.rows.length ? d.rows.map((r) => {
         const st = ST[r.status];
-        const inner = <><Av name={r.name} id={r.id} size={34} /><div className="grow"><b>{r.name}</b><div className="tiny mute">{r.created ? 'yuborildi ' + when(r.created) + (r.late ? ' · kechikdi' : '') : 'hali topshirmagan'}</div></div>
+        const inner = <><Av name={r.name} id={r.id} av={r.av} size={34} /><div className="grow"><b>{r.name}</b><div className="tiny mute">{r.created ? 'yuborildi ' + when(r.created) + (r.late ? ' · kechikdi' : '') : 'hali topshirmagan'}</div></div>
           {st ? <span className={'pill ' + st[0]}>{r.status === 'graded' ? 'Baho ' + r.grade : st[1]}</span> : <span className="pill">—</span>}{r.sub_id ? <Ic n="next" s={16} /> : null}</>;
         return r.sub_id ? <Link key={r.id} className="li" href={'/tekshir/' + r.sub_id}>{inner}</Link> : <div key={r.id} className="li">{inner}</div>;
       }) : <div className="empty">Guruhda o‘quvchi yo‘q</div>}</div>

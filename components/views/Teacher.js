@@ -11,7 +11,7 @@ import { GradeButtons } from '@/components/views/Chat';
 function SubCard({ s, after }) {
   return (
     <div className="card stack" style={s.status === 'pending' ? { borderColor: 'var(--violetEdge)' } : undefined}>
-      <div className="row"><Av name={s.student} id={s.student_id} />
+      <div className="row"><Av name={s.student} id={s.student_id} av={s.av} />
         <div className="grow"><b>{s.student}</b> <span className="pill">{s.grp}</span>
           <div className="small"><span className="mi"><Ic n={PROOF[s.kind] ? PROOF[s.kind][0] : 'clip'} s={14} />{s.task}</span>{s.late ? <span className="pill warn" style={{ marginLeft: 6 }}>kechikdi</span> : null}</div></div>
         <span className="tiny mute">{when(s.created)}</span></div>
@@ -45,7 +45,7 @@ export function Inbox() {
       <div className="stack">
         {f !== 'q' ? <>{list.map((s) => <SubCard key={s.id} s={s} after={reload} />)}{!list.length ? <div className="empty">{f === 'new' ? 'Hammasi tekshirilgan 🎉' : 'Hali isbot yo‘q'}</div> : null}</> : null}
         {f !== 'new' ? <>{d.questions.map((q) => (
-          <Link key={q.student_id} className="card row" href={'/chat/' + q.student_id} style={{ textDecoration: 'none', color: 'var(--ink)' }}><Av name={q.student} id={q.student_id} />
+          <Link key={q.student_id} className="card row" href={'/chat/' + q.student_id} style={{ textDecoration: 'none', color: 'var(--ink)' }}><Av name={q.student} id={q.student_id} av={q.av} />
             <div className="grow"><b>{q.student}</b><div className="small mute" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{q.last || 'Fayl'}</div></div><span className="badge">{q.n}</span></Link>))}
           {f === 'q' && !d.questions.length ? <div className="empty">Javobsiz savol yo‘q</div> : null}</> : null}
       </div>
@@ -111,7 +111,7 @@ export function Group({ id }) {
       </div>
       <div className="sec"><h2>O‘quvchilar</h2><span className="tiny mute">topshirdi · seriya · coin</span></div>
       {d.members.length ? <div className="card list" style={{ padding: '4px 14px' }}>{d.members.map((m) => (
-        <div key={m.id} className="li"><Av name={m.name} id={m.id} size={34} />
+        <div key={m.id} className="li"><Av name={m.name} id={m.id} av={m.av} size={34} />
           <Link className="grow" href={'/chat/' + m.id} style={{ color: 'var(--ink)', textDecoration: 'none' }}><b>{m.name}</b>
             <div className="tiny mute"><span className="meta"><span>{`${m.done}/${m.assigned} topshirdi`}</span><span className="mi streakt"><Ic n="flame" s={13} />{String(m.streak)}</span><span className="mi gold"><Ic n="coin" s={13} />{String(m.coins)}</span></span></div>
             <div className="bar" style={{ marginTop: 4 }}><i style={{ width: `${m.assigned ? Math.round(100 * m.done / m.assigned) : 0}%` }} /></div></Link>

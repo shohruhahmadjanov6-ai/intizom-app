@@ -69,7 +69,7 @@ export function Nav({ active: act }) {
           </Link>
         ))}
       </div>
-      <div className="side-foot"><Av name={u.name} id={u.id} size={34} /><div className="grow"><b>{u.name}</b><div className="tiny mute">{u.role === 'teacher' ? 'Ustoz ✓' : `${u.coins} coin · ${(u.level || {}).n || 1}-daraja`}</div></div></div>
+      <div className="side-foot"><Av name={u.name} id={u.id} av={u.av} size={34} /><div className="grow"><b>{u.name}</b><div className="tiny mute">{u.role === 'teacher' ? 'Ustoz ✓' : `${u.coins} coin · ${(u.level || {}).n || 1}-daraja`}</div></div></div>
     </nav>
   );
 }

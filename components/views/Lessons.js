@@ -99,7 +99,7 @@ export function TeacherLesson({ id }) {
         <div className="row"><button type="button" className="btn ghost sm grow" onClick={() => copyText(l.link)}><Ic n="copy" s={16} />Havolani nusxalash</button></div></div>
       <div className="sec"><h2>Davomat</h2><span className="small b">{`${came} / ${d.rows.length} keldi`}</span></div>
       <div className="bar" style={{ height: 8 }}><i style={{ width: (d.rows.length ? Math.round(100 * came / d.rows.length) : 0) + '%' }} /></div>
-      {d.rows.length ? <div className="card list" style={{ padding: '4px 14px' }}>{d.rows.map((r) => <Link key={r.id} className="li" href={'/chat/' + r.id}><Av name={r.name} id={r.id} size={34} /><b className="grow">{r.name}</b>
+      {d.rows.length ? <div className="card list" style={{ padding: '4px 14px' }}>{d.rows.map((r) => <Link key={r.id} className="li" href={'/chat/' + r.id}><Av name={r.name} id={r.id} av={r.av} size={34} /><b className="grow">{r.name}</b>
         {r.joined ? <span className="pill ok"><Ic n="check" s={13} />{hm(new Date(r.joined))}</span> : <span className="pill">{l.state === 'soon' ? 'kutilmoqda' : 'kelmadi'}</span>}</Link>)}</div>
         : <div className="empty">Guruhda o‘quvchi yo‘q</div>}
       <div className="tiny mute">Davomat o‘quvchi ilovadagi “Qo‘shilish” tugmasini bosganda yoziladi. Kelganlarga avtomatik +10 coin.</div>

@@ -318,3 +318,21 @@ test('qolgan yo‘llar: savollar, guruh amallari, reyting, chiqish', async () =>
   assert.equal((await stu2.post('/api/logout')).status, 200); assert.equal((await stu2.get('/api/me')).status, 401);
   assert.equal((await admin.post('/api/admin/logout')).status, 200); assert.equal((await admin.get('/api/admin/stats')).status, 401);
 });
+
+test('profil rasmi: yuklash, hamma joyda ko‘rinadi, almashtirish va o‘chirish', async () => {
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 7, 7, 7]);
+  assert.equal((await stu.req('POST', '/api/me/avatar', Buffer.from('<svg/>'), { 'Content-Type': 'image/svg+xml' })).status, 400);
+  assert.equal((await new Client().req('POST', '/api/me/avatar', jpg, { 'Content-Type': 'image/jpeg' })).status, 401);
+  const up = await stu.req('POST', '/api/me/avatar', jpg, { 'Content-Type': 'image/jpeg' }); assert.equal(up.status, 200);
+  const me = (await stu.get('/api/me')).data.user; assert.equal(me.av, up.data.av);
+  const img = await teacher.get(`/api/avatars/${me.id}`); assert.equal(img.status, 200, 'boshqa foydalanuvchi ko‘radi'); assert.equal(img.headers.get('content-type'), 'image/jpeg');
+  assert.equal((await new Client().get(`/api/avatars/${me.id}`)).status, 401, 'kirmaganlarga yo‘q');
+  assert.ok((await stu.get('/api/rating?scope=group')).data.rows.find((r) => r.id === me.id).av, 'reytingda');
+  assert.ok((await teacher.get('/api/chats')).data.chats.find((c) => c.id === me.id).av, 'chatlar ro‘yxatida');
+  assert.equal((await teacher.get('/api/chat/' + me.id)).data.other.av, up.data.av, 'chat sarlavhasida');
+  assert.ok((await teacher.get('/api/teacher/groups/' + gid)).data.members.find((m) => m.id === me.id).av, 'guruh a’zolarida');
+  const up2 = await stu.req('POST', '/api/me/avatar', jpg, { 'Content-Type': 'image/jpeg' }); assert.notEqual(up2.data.av, up.data.av, 'almashtirilsa versiya yangilanadi');
+  assert.equal((await stu.req('DELETE', '/api/me/avatar')).status, 200);
+  assert.equal((await stu.get('/api/me')).data.user.av, null);
+  assert.equal((await teacher.get(`/api/avatars/${me.id}`)).status, 404);
+});

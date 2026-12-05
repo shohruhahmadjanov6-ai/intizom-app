@@ -11,8 +11,11 @@ export function Ic({ n, s = 20, cls }) {
     aria-hidden="true" className={'ic' + (cls ? ' ' + cls : '')} dangerouslySetInnerHTML={{ __html: ICONS[n] || '' }} />;
 }
 
-export function Av({ name, id, size }) {
-  return <span className="av" style={{ background: color(id), ...(size ? { width: size, height: size } : {}) }}>{(name || '?').trim().charAt(0).toUpperCase()}</span>;
+export function Av({ name, id, size, av }) {
+  const st = { background: color(id), ...(size ? { width: size, height: size } : {}) };
+  // Profil rasmi bo'lsa rasm, bo'lmasa ism bosh harfi
+  if (av) return <span className="av" style={{ ...st, overflow: 'hidden', padding: 0 }}><img src={`/api/avatars/${id}?v=${av}`} alt="" width={size || 40} height={size || 40} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></span>;
+  return <span className="av" style={st}>{(name || '?').trim().charAt(0).toUpperCase()}</span>;
 }
 
 export const Back = ({ href }) => <Link className="back" href={href} aria-label="Orqaga"><Ic n="back" /></Link>;
