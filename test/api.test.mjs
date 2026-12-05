@@ -175,9 +175,9 @@ test('do‘st taklifi: yangi +100, taklif qilgan +200', async () => {
   const before = (await stu.get('/api/me')).data.user.coins;
   const f = new Client(); const r = await f.post('/api/register', { name: 'Jasur Karimov', phone: '+998903330000', pin: '1111', role: 'self', ref: ref.data.code });
   assert.equal(r.status, 200); assert.equal((await f.get('/api/me')).data.user.coins, 100);
-  assert.equal((await stu.get('/api/me')).data.user.coins, before, 'faqat ro‘yxatdan o‘tgani uchun coin yo‘q');
+  assert.equal((await stu.get('/api/me')).data.user.coins, before + 200, 'do‘st ro‘yxatdan o‘tishi bilan taklif qilganga +200');
   const it = await f.post('/api/items', { title: 'Kitob', kind: 'habit' }); await f.post(`/api/items/${it.data.id}/toggle`);
-  assert.equal((await stu.get('/api/me')).data.user.coins, before + 200, 'do‘st birinchi ishini qilgach +200');
+  assert.equal((await stu.get('/api/me')).data.user.coins, before + 200, '+200 ikki marta berilmaydi');
   const ref2 = await stu.get('/api/referral'); assert.equal(ref2.data.friends.length, 1); assert.equal(ref2.data.friends[0].name, 'Jasur K.');
   const rt = await stu.get('/api/rating?scope=friends&period=week'); assert.equal(rt.data.rows.length, 2); assert.ok(rt.data.me);
   assert.ok(rt.data.rows[0].level.name);

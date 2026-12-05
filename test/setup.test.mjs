@@ -16,6 +16,13 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'iz-'));
 const PORT = 19000 + Math.floor(Math.random() * 1000);
 const SERVER = path.resolve('.next/standalone/server.js');
 let proc, base;
+async function startServer() {
+  const env = { ...process.env, PORT: String(PORT), HOSTNAME: '127.0.0.1', DATA_DIR: dir, DATABASE_URL: DB_URL, NODE_ENV: 'production' };
+  delete env.ADMIN_CODE; delete env.ADMIN_PATH; delete env.ADMIN_TELEGRAM;
+  proc = spawn(process.execPath, ['--no-warnings', SERVER], { env, stdio: ['ignore', 'ignore', 'inherit'] });
+  for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/healthz')).ok) return; } catch {} await new Promise((r) => setTimeout(r, 100)); }
+  throw new Error('Server ishga tushmadi');
+}
 const req = async (method, url, body, cookie) => {
   const h = { 'X-Intizom': '1' }; if (body) h['Content-Type'] = 'application/json'; if (cookie) h.Cookie = cookie;
   const r = await fetch(base + url, { method, headers: h, body: body ? JSON.stringify(body) : undefined, redirect: 'manual' });
@@ -24,12 +31,8 @@ const req = async (method, url, body, cookie) => {
 
 test.before(async () => {
   await adminQuery(`CREATE DATABASE ${DB_NAME}`);
-  const env = { ...process.env, PORT: String(PORT), HOSTNAME: '127.0.0.1', DATA_DIR: dir, DATABASE_URL: DB_URL, NODE_ENV: 'production' };
-  delete env.ADMIN_CODE; delete env.ADMIN_PATH; delete env.ADMIN_TELEGRAM;
-  proc = spawn(process.execPath, ['--no-warnings', SERVER], { env, stdio: ['ignore', 'ignore', 'inherit'] });
   base = 'http://127.0.0.1:' + PORT;
-  for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/healthz')).ok) return; } catch {} await new Promise((r) => setTimeout(r, 100)); }
-  throw new Error('Server ishga tushmadi');
+  await startServer();
 });
 test.after(async () => { proc.kill(); fs.rmSync(dir, { recursive: true, force: true });
   await new Promise((r) => setTimeout(r, 300)); await adminQuery(`DROP DATABASE IF EXISTS ${DB_NAME} WITH (FORCE)`); });
@@ -72,4 +75,20 @@ test('Profil → Sozlamalar → Admin: faqat egaga, kod bilan, manzil har safar'
   assert.equal((await req('GET', '/api/owner', null, guest)).status, 404);
   assert.equal((await req('POST', '/api/owner/enter', { code: 'uzun-maxfiy-kod-1' }, guest)).status, 404);
   assert.equal((await req('GET', '/api/owner')).status, 401);
+});
+
+test('do‘st taklifi: avval olinmay qolgan +200 bir marta beriladi', async () => {
+  const reg = async (b) => { const r = await req('POST', '/api/register', { pin: '1234', role: 'self', ...b }); return r.headers.getSetCookie()[0].split(';')[0]; };
+  const inv = await reg({ name: 'Taklifchi', phone: '+998903000001' });
+  const code = (await req('GET', '/api/referral', null, inv)).data.code;
+  await reg({ name: 'Dost', phone: '+998903000002', ref: code });
+  assert.equal((await req('GET', '/api/me', null, inv)).data.user.coins, 200);
+  // Eski holatni yasaymiz: +200 berilmagan, ref_paid=0, migratsiya belgisi yo'q
+  await dbQuery(`UPDATE users SET coins=coins-200, total_earned=total_earned-200 WHERE phone='+998903000001';
+    DELETE FROM coin_log WHERE reason='ref_join'; UPDATE users SET ref_paid=0 WHERE phone='+998903000002'; DELETE FROM settings WHERE key='mig_ref_join_200'`);
+  assert.equal((await req('GET', '/api/me', null, inv)).data.user.coins, 0);
+  proc.kill(); await new Promise((r) => setTimeout(r, 500)); await startServer();
+  assert.equal((await req('GET', '/api/me', null, inv)).data.user.coins, 200, 'qayta ishga tushganda yetmagan coin berildi');
+  proc.kill(); await new Promise((r) => setTimeout(r, 500)); await startServer();
+  assert.equal((await req('GET', '/api/me', null, inv)).data.user.coins, 200, 'ikki marta berilmaydi');
 });
