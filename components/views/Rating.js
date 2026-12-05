@@ -1,9 +1,9 @@
 'use client';
 // Reyting va profil
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { api, applyTheme, ls, LV_FROM, LV_NAMES, shareTg, ss } from '@/lib/client/core';
+import { api, applyTheme, ls, LV_FROM, LV_NAMES, shareTg, ss, toast } from '@/lib/client/core';
 import { Av, Ic, LevelCard, Loading, LvBadge, useLoad } from '@/components/ui';
 import { Nav, useSession } from '@/components/session';
 
@@ -11,7 +11,7 @@ const SC = [['friends', 'Do‘stlar'], ['group', 'Guruh'], ['all', 'Hammasi']];
 
 function RRow({ r }) {
   return (
-    <div className={'li' + (r.me ? ' meli' : '')}><span className="rank">{String(r.rank)}</span><Av name={r.name} id={r.id} size={34} />
+    <div className={'li' + (r.me ? ' meli' : '')}><span className="rank">{String(r.rank)}</span><Av name={r.name} id={r.id} av={r.av} size={34} />
       <div className="grow"><b>{r.name + (r.me ? ' (siz)' : '')}</b>
         <div className="tiny mute meta" style={{ marginTop: 1 }}><span>{`${r.level.n}-daraja · ${r.level.name}`}</span>{r.streak ? <span className="mi streakt"><Ic n="flame" s={12} />{String(r.streak)}</span> : null}</div></div>
       <b className="mi gold" style={{ fontSize: 15 }}><Ic n="coin" s={15} />{String(r.score)}</b>
@@ -23,7 +23,7 @@ function Pod({ r, place }) {
   return (
     <div className={'pod p' + place + (r.me ? ' me' : '')}>
       {place === 1 ? <span className="crown"><Ic n="crown" s={22} /></span> : null}
-      <div className="pav"><Av name={r.name} id={r.id} size={place === 1 ? 68 : 54} /><span className="pbadge"><LvBadge lv={r.level} size={24} /></span></div>
+      <div className="pav"><Av name={r.name} id={r.id} av={r.av} size={place === 1 ? 68 : 54} /><span className="pbadge"><LvBadge lv={r.level} size={24} /></span></div>
       <b className="pn">{r.name + (r.me ? ' (siz)' : '')}</b><span className="mi gold"><Ic n="coin" s={14} />{String(r.score)}</span><div className="pstep">{String(place)}</div>
     </div>
   );
@@ -86,13 +86,43 @@ function AdminItem() {
   </>;
 }
 
+// Rasmni 256x256 kvadrat qilib kesib, JPEG ga aylantiradi (yuklash kichik va tez bo'ladi)
+async function squareJpeg(file, size = 256) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Rasmni ochib bo‘lmadi')); i.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight); const c = document.createElement('canvas'); c.width = c.height = size;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.86));
+  } finally { URL.revokeObjectURL(url); }
+}
+function AvatarEdit({ u }) {
+  const { refresh } = useSession(); const inp = useRef(null); const [busy, setBusy] = useState(false);
+  const pick = async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    setBusy(true);
+    try { const blob = await squareJpeg(f); await api('POST', '/api/me/avatar', undefined, { blob, type: 'image/jpeg', name: 'avatar.jpg' }); await refresh(); toast('Rasm qo‘yildi'); }
+    catch (x) { toast(x.message); } finally { setBusy(false); }
+  };
+  return <div className="stack" style={{ alignItems: 'center', gap: 6 }}>
+    <button type="button" aria-label="Profil rasmini almashtirish" disabled={busy} onClick={() => inp.current && inp.current.click()} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', borderRadius: '50%', opacity: busy ? 0.5 : 1 }}>
+      <Av name={u.name} id={u.id} av={u.av} size={56} />
+    </button>
+    <input ref={inp} type="file" accept="image/*" hidden onChange={pick} />
+    <div className="row" style={{ gap: 8 }}>
+      <button type="button" className="tiny b" style={{ background: 'none', border: 0, color: 'var(--violet)', cursor: 'pointer', padding: 0 }} disabled={busy} onClick={() => inp.current && inp.current.click()}>{u.av ? 'Almashtirish' : 'Rasm qo‘yish'}</button>
+      {u.av ? <button type="button" className="tiny mute" style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }} disabled={busy} onClick={async () => { setBusy(true); try { await api('DELETE', '/api/me/avatar'); await refresh(); } catch (x) { toast(x.message); } finally { setBusy(false); } }}>O‘chirish</button> : null}
+    </div>
+  </div>;
+}
+
 export function Profile() {
   const { me } = useSession(); const router = useRouter(); const u = me.user;
   const [theme, setTheme] = useState(() => ls('iz_theme') || 'auto');
   const student = u.role !== 'teacher';
   return <>
     <main className="page">
-      <div className="row"><Av name={u.name} id={u.id} size={56} /><div className="grow"><h1 style={{ fontSize: 22 }}>{u.name}{u.role === 'teacher' ? ' ✓' : ''}</h1><div className="small mute">{u.phone + ' · ' + ({ teacher: 'ustoz', student: 'o‘quvchi', self: 'o‘zim uchun' })[u.role]}</div></div></div>
+      <div className="row"><AvatarEdit u={u} /><div className="grow"><h1 style={{ fontSize: 22 }}>{u.name}{u.role === 'teacher' ? ' ✓' : ''}</h1><div className="small mute">{u.phone + ' · ' + ({ teacher: 'ustoz', student: 'o‘quvchi', self: 'o‘zim uchun' })[u.role]}</div></div></div>
       <div className="row"><span className="coins"><Ic n="coin" s={17} />{String(u.coins)} coin</span>{me.streak ? <span className="streak"><Ic n="flame" s={17} />{String(me.streak)} kun</span> : null}</div>
       {student && u.level ? <LevelCard lv={u.level} /> : null}
       {student ? <div className="card list" style={{ padding: '2px 14px' }}>{LINKS.map(([href, i, k, a, b]) => (
