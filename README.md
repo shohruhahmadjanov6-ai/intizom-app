@@ -1,35 +1,63 @@
-# INTIZOM — Real Platform, 1-bosqich
+# INTIZOM — Next.js versiyasi
 
-Bu ZIP haqiqiy Next.js + Supabase loyihasi. Oldingi Premium v5 prototipi `public/demo/` da o‘zgarishsiz saqlangan (`/demo/`). Asosiy `/` sahifada **serverga ulangan** yangi MVP bor. Bu ommaviy ishga tushirishga tayyor, to‘liq yakunlangan mahsulot EMAS.
+O'quvchi, ustoz va admin uchun intizom ilovasi: vazifalar isbot bilan topshiriladi, coinlar, reyting, challenge, guruh chatlari, onlayn darslar va sovg'alar.
 
-## Hozir amalga oshirilgan
-- Email/parol bilan ro‘yxatdan o‘tish va kirish (Supabase Auth)
-- Har bir foydalanuvchiga alohida RLS himoyalangan vazifa va odatlar
-- Daromad/xarajatlarni qo‘shish, o‘chirish, oylik balans, kategoriyalar
-- Profil nomi, maqsad, rasmni private storage'ga yuklash, tinch vaqt sozlamalari
-- Telegram ulash kodi va webhook; `/today` orqali bajarilmagan vazifalar
-- Mobil ekranlarga mos yangi dashboard va eski Premium v5 demo
-- JSON eksport
+Next.js 16 (App Router), React 19, oddiy JavaScript, `output: 'standalone'`, ma'lumotlar bazasi `node:sqlite` (Node.js 22.13+).
 
-## O‘rnatish
-1. GitHub akkaunt oching: https://github.com/signup
-2. Supabase loyiha oching: https://supabase.com/dashboard ; SQL Editor'da `supabase/schema.sql` ni ishga tushiring.
-3. `.env.example` faylini `.env.local` deb nusxalang. `NEXT_PUBLIC_SUPABASE_URL` va `NEXT_PUBLIC_SUPABASE_ANON_KEY` ni Supabase Project Settings > API dan oling.
-4. Node.js 20+ o‘rnating. Terminal: `npm install`, so‘ng `npm run dev`. http://localhost:3000 manzilini oching.
-5. `npm run build` bilan tekshiring. GitHub'ga yuklang va https://vercel.com/new orqali import qiling. Vercel Environment Variables'ga bir xil qiymatlarni kiriting.
-6. Telegram uchun BotFather'da yangi bot oching. `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` va **faqat serverga** `SUPABASE_SERVICE_ROLE_KEY` ni qo‘ying. Tokenlarni hech qachon `NEXT_PUBLIC_` bilan boshlamang yoki GitHub'ga yuklamang.
-7. Sayt domeni tayyor bo‘lgach, bot webhookni sozlang (token va secretni URL yoki chatda oshkor qilmang):
-   `POST https://api.telegram.org/bot<BOT_TOKEN>/setWebhook` JSON body: `{"url":"https://YOUR_DOMAIN/api/telegram/webhook","secret_token":"YOUR_WEBHOOK_SECRET"}`. Bu buyruqni o‘z kompyuteringizdan maxfiy token bilan yuboring.
-8. Supabase Auth > URL Configuration bo‘limida domenni ruxsat etilgan redirect URL sifatida kiriting. Email tasdiqlash sozlamalarini tekshiring.
+## Tuzilma
+- `app/`, `components/`, `lib/` — sayt kodi (`lib/server/api.mjs` — API va baza)
+- `catalog/gifts.json` — admin paneldagi "Tayyor katalog" sovg'alari
+- `test/` — API testlari
+- `deploy/` — VPS ga o'rnatish skriptlari:
+  - `ornatish.sh` — birinchi marta o'rnatish
+  - `yangilash.sh` — yangi versiyani qo'yish (ma'lumotlar saqlanadi, ishlamasa eskisi qaytadi)
+  - `kod_ozgartirish.sh` — admin kodini almashtirish
+  - `sayt_tayyorla.sh` — yordamchi: tayyor `sayt/` bo'lmasa saytni shu yerda yig'adi
+  - `intizom.env.example` — sozlamalar namunasi (haqiqiy qiymatlar faqat serverda)
 
-## Muhim cheklovlar / keyingi bosqich
-- Oldingi v5 `demo` lokalStorage ishlatadi va yangi server ma’lumotlari bilan sinxron emas; demo ma’lumotlarini migratsiya qilish kerak.
-- Odatlar hozir doimiy checkbox; kunlik reset, streak, 7 vazifa limiti, Challenge/Coin, verification, AI murabbiy, avtomatik eslatmalar va Telegram orqali bajarildi tugmasi **hali yo‘q**.
-- Profil rasmi private bucketga yuklanadi, ammo UI'da ko‘rsatish uchun signed URL hali qo‘shilmagan.
-- Email rate limiting, captcha, audit, delete account, backup recovery, full test suite va xavfsizlik auditi ommaviy launch oldidan shart.
-- Webhook xabarlarida Telegram retry idempotency va rate limitni joriy etish kerak.
-- Pul yozuvlari sanasi hozir brauzerning lokal sanasi asosida kiritiladi.
-- Platforma hali real Supabase/Vercel credentials bilan end-to-end sinovdan o‘tmagan.
+## Ishlab chiquvchi uchun
+```
+npm ci
+npm run dev        # http://localhost:8080
+npm run build && npm test
+```
 
-## Brand
-Tasdiqlangan INTIZOM logosi: binafsha uch cho‘qqili tog‘, egri chiziq va oq INTIZOM yozuvi. Hozir dashboardda vaqtinchalik vektor tog‘ belgisi bor. Original rasmni `public/logo.png` sifatida joylashtirib, `Logo` komponentini o‘zgartirish kerak.
+## VPS ga o'rnatish (Ubuntu 22.04 yoki 24.04)
+1. Domeningizning A yozuvini VPS IP manziliga ulang.
+2. Serverda:
+   ```
+   apt-get install -y git
+   git clone https://github.com/shohruhahmadjanov6-ai/intizom-app.git && cd intizom-app
+   sudo bash deploy/ornatish.sh sizning-domeningiz.uz
+   ```
+   Skript Node.js 22 ni o'rnatadi, saytni yig'adi va **admin kodini so'raydi** (kamida 12 belgi, ekranda ko'rinmaydi).
+3. Skript chiqargan **admin panel manzilini** yozib oling (faqat bir marta ko'rsatiladi).
+4. HTTPS yoqing: `sudo certbot --nginx -d sizning-domeningiz.uz --redirect`
+
+Admin kodini keyin almashtirish: `sudo bash deploy/kod_ozgartirish.sh`
+
+## Vercel'ga sinov uchun chiqarish
+**Diqqat:** Vercel'da baza va yuklangan fayllar vaqtinchalik papkada (`/tmp`) turadi. Ular tez-tez o'chib ketadi va foydalanuvchi ba'zan tizimdan chiqib qolishi mumkin. Bu faqat ko'rsatish va sinov uchun. Haqiqiy foydalanuvchilar uchun VPS yoki tashqi baza (masalan Turso) kerak.
+
+1. https://vercel.com/new orqali `intizom-app` reposini import qiling (Framework: Next.js, qolganini o'zgartirmang).
+2. **Environment Variables** ga qo'shing (qiymatlar faqat Vercel'da turadi, repoga yozilmaydi):
+   - `ADMIN_CODE` — admin kodi, kamida 12 belgi
+   - `ADMIN_PATH` — admin panel manzili, masalan `/panel-` va tasodifiy harflar
+   - `ADMIN_TELEGRAM` — ustozlar yozadigan Telegram username (@ belgisisiz)
+   - `COOKIE_SECURE` = `1`
+3. Deploy bosing. `main` ga har yangi commitda Vercel saytni o'zi yangilaydi.
+
+## Yangilash
+```
+cd intizom-app && git pull && sudo bash deploy/yangilash.sh
+```
+Avval baza zaxiralanadi; yangi versiya ishga tushmasa, eskisi avtomatik qaytadi. Pilot versiyasidan o'tishda ham shu buyruq yetarli: baza (`/var/lib/intizom`), sozlamalar va admin manzili saqlanadi.
+
+## Xavfsizlik
+- Admin kodi, admin panel manzili va `.env` fayllari **hech qachon** repoga yuklanmaydi. Ular faqat serverdagi `/etc/intizom/intizom.env` da turadi.
+- Admin panel faqat maxfiy `ADMIN_PATH` orqali ochiladi (to'g'ridan-to'g'ri `/kp` — 404).
+
+## Muhim
+- Sayt `noindex`: qidiruv tizimlarida chiqmaydi.
+- To'lov va AI o'chirilgan.
+- Sovg'alar ro'yxati boshida bo'sh. Admin paneldan "Tayyor katalog" bilan 115 ta sovg'ani bir bosishda qo'shasiz.

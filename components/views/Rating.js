@@ -1,0 +1,84 @@
+'use client';
+// Reyting va profil
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { api, applyTheme, ls, LV_FROM, LV_NAMES, shareTg, ss } from '@/lib/client/core';
+import { Av, Ic, LevelCard, Loading, LvBadge, useLoad } from '@/components/ui';
+import { Nav, useSession } from '@/components/session';
+
+const SC = [['friends', 'Do‘stlar'], ['group', 'Guruh'], ['all', 'Hammasi']];
+
+function RRow({ r }) {
+  return (
+    <div className={'li' + (r.me ? ' meli' : '')}><span className="rank">{String(r.rank)}</span><Av name={r.name} id={r.id} size={34} />
+      <div className="grow"><b>{r.name + (r.me ? ' (siz)' : '')}</b>
+        <div className="tiny mute meta" style={{ marginTop: 1 }}><span>{`${r.level.n}-daraja · ${r.level.name}`}</span>{r.streak ? <span className="mi streakt"><Ic n="flame" s={12} />{String(r.streak)}</span> : null}</div></div>
+      <b className="mi gold" style={{ fontSize: 15 }}><Ic n="coin" s={15} />{String(r.score)}</b>
+    </div>
+  );
+}
+function Pod({ r, place }) {
+  if (!r) return <div className={'pod p' + place + ' nopod'}><div className="pstep">{String(place)}</div></div>;
+  return (
+    <div className={'pod p' + place + (r.me ? ' me' : '')}>
+      {place === 1 ? <span className="crown"><Ic n="crown" s={22} /></span> : null}
+      <div className="pav"><Av name={r.name} id={r.id} size={place === 1 ? 68 : 54} /><span className="pbadge"><LvBadge lv={r.level} size={24} /></span></div>
+      <b className="pn">{r.name + (r.me ? ' (siz)' : '')}</b><span className="mi gold"><Ic n="coin" s={14} />{String(r.score)}</span><div className="pstep">{String(place)}</div>
+    </div>
+  );
+}
+
+export function Rating() {
+  const { me: sess } = useSession();
+  const [scope, setScope] = useState(() => ss('iz_rs') || (sess.user.role === 'student' ? 'group' : 'all'));
+  const [period, setPeriod] = useState(() => ss('iz_rp') || 'week');
+  const { data: d, error, reload } = useLoad(() => api('GET', `/api/rating?scope=${scope}&period=${period}`), [scope, period]);
+  if (!d) return <Loading error={error} onRetry={reload} />;
+  const top = d.rows.slice(0, 3), rest = d.rows.slice(3); const me = d.me;
+  return <>
+    <main className="page rating">
+      <div className="row"><div className="grow"><h1>Reyting</h1><div className="small mute">{(period === 'week' ? 'Oxirgi 7 kun' : 'Oxirgi 30 kun') + ` · ${d.total} ishtirokchi`}</div></div>
+        <div className="seg">{[['week', 'Hafta'], ['month', 'Oy']].map(([k, n]) => <button key={k} type="button" className={period === k ? 'on' : undefined} aria-pressed={String(period === k)} onClick={() => { ss('iz_rp', k); setPeriod(k); }}>{n}</button>)}</div></div>
+      <div className="tabs three">{SC.map(([k, n]) => <button key={k} type="button" className={scope === k ? 'on' : undefined} aria-pressed={String(scope === k)} onClick={() => { ss('iz_rs', k); setScope(k); }}>{n}</button>)}</div>
+      {d.rows.length > 1 ? <div className="podium"><Pod r={top[1]} place={2} /><Pod r={top[0]} place={1} /><Pod r={top[2]} place={3} /></div>
+        : <div className="empty stack"><div>{scope === 'friends' ? 'Do‘stlaringiz hali yo‘q. Taklif qiling va birga bellashing!' : scope === 'group' ? 'Ustozga ulansangiz, guruhdoshlar bilan bellashasiz.' : 'Hali hech kim yo‘q.'}</div>
+          <Link className="btn sm" href={scope === 'group' ? '/ulanish' : '/dostlar'} style={{ alignSelf: 'center' }}>{scope === 'group' ? 'Ustozga ulanish' : 'Do‘st taklif qilish'}</Link></div>}
+      {rest.length ? <div className="card list" style={{ padding: '4px 14px' }}>{rest.map((r) => <RRow key={r.id} r={r} />)}</div> : null}
+      <div className="card small row"><Ic n="spark" s={18} /><span className="grow mute">Ball: tanlangan davrda yig‘ilgan coin. Odat, fokus, challenge va ustoz baholari hammasi hisoblanadi.</span></div>
+      {me ? <div className="mebar"><span className="rank big">{String(me.rank)}</span><LvBadge lv={me.level} size={30} />
+        <div className="grow"><b>Sizning o‘rningiz</b><div className="tiny mute">{me.rank === 1 ? 'Birinchi o‘rindasiz! 🏆' : `${me.rank - 1}-o‘ringa chiqish uchun ${d.gap} coin`}</div></div>
+        <b className="mi gold" style={{ fontSize: 16 }}><Ic n="coin" s={16} />{String(me.score)}</b>
+        <button className="iconbtn ghosty" type="button" aria-label="Ulashish" onClick={() => shareTg(`INTIZOM reytingida ${me.rank}-o‘rindaman (${me.score} coin)! Kim meni quvib yetadi? 😎`, sess.ref)}><Ic n="share" s={18} /></button>
+      </div> : null}
+    </main>
+    <Nav active="/reyting" />
+  </>;
+}
+
+const LINKS = [['/natija', 'chart', 'blue', 'Haftalik natija', 'Grafik va ota-onaga hisobot'], ['/dostlar', 'gift', 'gold', 'Do‘st taklif qilish', 'Har do‘st uchun 500 coin'],
+  ['/sovgalar', 'gift', 'gold', 'Sovg‘alar', 'Coin’ni sovg‘aga almashtirish'], ['/challenge', 'target', 'violet', 'Challenge', '20 ta sinov'], ['/fokus', 'clock', '', 'Fokus taymer', '15–90 daqiqa'], ['/premium', 'crown', 'gold', 'Premium', 'Tez orada · pilotda bepul']];
+
+export function Profile() {
+  const { me } = useSession(); const router = useRouter(); const u = me.user;
+  const [theme, setTheme] = useState(() => ls('iz_theme') || 'auto');
+  const student = u.role !== 'teacher';
+  return <>
+    <main className="page">
+      <div className="row"><Av name={u.name} id={u.id} size={56} /><div className="grow"><h1 style={{ fontSize: 22 }}>{u.name}{u.role === 'teacher' ? ' ✓' : ''}</h1><div className="small mute">{u.phone + ' · ' + ({ teacher: 'ustoz', student: 'o‘quvchi', self: 'o‘zim uchun' })[u.role]}</div></div></div>
+      <div className="row"><span className="coins"><Ic n="coin" s={17} />{String(u.coins)} coin</span>{me.streak ? <span className="streak"><Ic n="flame" s={17} />{String(me.streak)} kun</span> : null}</div>
+      {student && u.level ? <LevelCard lv={u.level} /> : null}
+      {student ? <div className="card list" style={{ padding: '2px 14px' }}>{LINKS.map(([href, i, k, a, b]) => (
+        <Link key={href} className="li" href={href}><span className={'tile sm ' + k}><Ic n={i} s={18} /></span><span className="grow"><b>{a}</b><div className="tiny mute">{b}</div></span><Ic n="next" s={16} /></Link>))}</div> : null}
+      {student ? <div className="card stack"><b>Darajalar</b><div className="ladder">{LV_NAMES.map((n, i) => (
+        <div key={n} className={'lstep' + ((u.level || {}).n === i + 1 ? ' cur' : (u.level || {}).n > i + 1 ? ' past' : '')}><LvBadge lv={{ n: i + 1 }} size={30} /><b>{n}</b><span className="tiny mute">{LV_FROM[i] + '+'}</span></div>))}</div></div> : null}
+      <div className="card stack"><b>Ko‘rinish</b><div className="chips">{[['auto', 'Avto', 'auto'], ['light', 'Kunduzgi', 'sun'], ['dark', 'Tungi', 'moon']].map(([k, n, i]) => (
+        <button key={k} type="button" className={'chip' + (theme === k ? ' on' : '')} onClick={() => { ls('iz_theme', k); applyTheme(k); setTheme(k); }}><Ic n={i} s={16} />{n}</button>))}</div></div>
+      {student ? <Link className="card row" href="/ulanish" style={{ textDecoration: 'none', color: 'var(--ink)' }}><span className="tile violet"><Ic n="link" /></span><span className="grow b">Ustozga ulanish</span><Ic n="next" s={18} /></Link> : null}
+      {student ? <Link className="card row" href="/ustoz-kodi" style={{ textDecoration: 'none', color: 'var(--ink)' }}><span className="tile"><Ic n="cap" /></span><span className="grow"><b>Ustozmisiz?</b><div className="small mute">Admin bergan kod bilan ustoz panelini oching</div></span><Ic n="next" s={18} /></Link> : null}
+      <div className="card small mute">Coin qanday yig‘iladi: odat +3, o‘z ishingiz +5, fokus har 5 daqiqaga +1 (bularning jami kuniga 60 tagacha), 7 kunlik seriya +25, challenge 70–500, do‘st taklifi +500, ustoz vazifasi ustoz belgilagancha. Daraja umrbod yig‘ilgan coin bo‘yicha, sarflansa ham tushmaydi.</div>
+      <button className="btn ghost" type="button" onClick={async () => { await api('POST', '/api/logout'); router.push('/'); window.dispatchEvent(new Event('iz:logout')); }}>Chiqish</button>
+    </main>
+    <Nav active="/profil" />
+  </>;
+}

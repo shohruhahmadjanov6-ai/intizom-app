@@ -1,22 +1,20 @@
 {
-  "name": "intizom-platform",
-  "version": "0.1.0",
+  "name": "intizom",
+  "version": "0.2.0",
   "private": true,
+  "description": "INTIZOM: o\u2018quvchi, ustoz va admin uchun intizom ilovasi (Next.js)",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "next dev -p 8080",
+    "build": "DATA_DIR=$(mktemp -d) next build && rm -rf .next/standalone/.next/static .next/standalone/public .next/standalone/data && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public && cp -r catalog .next/standalone/catalog",
+    "start": "node .next/standalone/server.js",
+    "test": "node --no-warnings --test test/*.test.mjs"
   },
   "dependencies": {
-    "next": "^15.3.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@supabase/supabase-js": "^2.49.0",
-    "lucide-react": "^0.468.0"
-  },
-  "devDependencies": {
-    "typescript": "^5.7.0",
-    "@types/react": "^19.0.0",
-    "@types/node": "^22.0.0"
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

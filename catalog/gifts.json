@@ -1,0 +1,807 @@
+[
+{
+"title": "Smartfon (oddiy)",
+"cat": "telefon",
+"cost": 24000,
+"min_days": 240,
+"stock": 3
+},
+{
+"title": "Smartfon (o‘rta sinf)",
+"cat": "telefon",
+"cost": 30000,
+"min_days": 300,
+"stock": 1
+},
+{
+"title": "Smartfon (kuchli kamera)",
+"cat": "telefon",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Smartfon (katta xotira)",
+"cat": "telefon",
+"cost": 34000,
+"min_days": 340,
+"stock": 1
+},
+{
+"title": "Tugmali telefon (bolalar uchun)",
+"cat": "telefon",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "O‘quv noutbugi",
+"cat": "noutbuk",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Yengil noutbuk",
+"cat": "noutbuk",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Xromobuk (o‘qish uchun)",
+"cat": "noutbuk",
+"cost": 28000,
+"min_days": 280,
+"stock": 1
+},
+{
+"title": "Noutbuk sumkasi + sichqoncha",
+"cat": "sumka",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Planshet 8 dyuym",
+"cat": "planshet",
+"cost": 18000,
+"min_days": 180,
+"stock": 3
+},
+{
+"title": "Planshet 10 dyuym",
+"cat": "planshet",
+"cost": 27000,
+"min_days": 270,
+"stock": 1
+},
+{
+"title": "Planshet + stilus",
+"cat": "planshet",
+"cost": 32000,
+"min_days": 320,
+"stock": 1
+},
+{
+"title": "Grafik planshet (chizish uchun)",
+"cat": "planshet",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "Bolalar planshet",
+"cat": "planshet",
+"cost": 15000,
+"min_days": 150,
+"stock": 3
+},
+{
+"title": "Simsiz quloqchin",
+"cat": "quloqchin",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Shovqinni so‘ndiruvchi quloqchin",
+"cat": "quloqchin",
+"cost": 20000,
+"min_days": 200,
+"stock": 3
+},
+{
+"title": "Sport quloqchin",
+"cat": "quloqchin",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Studiya quloqchini",
+"cat": "quloqchin",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Geyming garnitura",
+"cat": "quloqchin",
+"cost": 13000,
+"min_days": 130,
+"stock": 3
+},
+{
+"title": "Aqlli soat",
+"cat": "soat",
+"cost": 15000,
+"min_days": 150,
+"stock": 3
+},
+{
+"title": "Fitnes bilaguzuk",
+"cat": "soat",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Bolalar GPS soati",
+"cat": "soat",
+"cost": 11000,
+"min_days": 110,
+"stock": 3
+},
+{
+"title": "Sport soat (GPS)",
+"cat": "soat",
+"cost": 26000,
+"min_days": 260,
+"stock": 3
+},
+{
+"title": "Portativ kolonka",
+"cat": "kolonka",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Suv o‘tkazmaydigan kolonka",
+"cat": "kolonka",
+"cost": 13000,
+"min_days": 130,
+"stock": 3
+},
+{
+"title": "Uy kolonkasi",
+"cat": "kolonka",
+"cost": 22000,
+"min_days": 220,
+"stock": 3
+},
+{
+"title": "Karaoke kolonka + mikrofon",
+"cat": "kolonka",
+"cost": 18000,
+"min_days": 180,
+"stock": 3
+},
+{
+"title": "Ekshn-kamera",
+"cat": "kamera",
+"cost": 24000,
+"min_days": 240,
+"stock": 3
+},
+{
+"title": "Fotoapparat (boshlang‘ich)",
+"cat": "kamera",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Darhol chiqaradigan kamera",
+"cat": "kamera",
+"cost": 14000,
+"min_days": 140,
+"stock": 3
+},
+{
+"title": "Vlog to‘plami: tripod, chiroq, mikrofon",
+"cat": "kamera",
+"cost": 11000,
+"min_days": 110,
+"stock": 3
+},
+{
+"title": "Halqa chiroq + tripod",
+"cat": "kamera",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "O‘yin pristavkasi",
+"cat": "oyin",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Portativ o‘yin konsoli",
+"cat": "oyin",
+"cost": 30000,
+"min_days": 300,
+"stock": 1
+},
+{
+"title": "Geympad (2 ta)",
+"cat": "oyin",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "VR ko‘zoynak",
+"cat": "oyin",
+"cost": 34000,
+"min_days": 340,
+"stock": 1
+},
+{
+"title": "Shaxmat soati + turnir taxtasi",
+"cat": "oyin",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Robot konstruktor",
+"cat": "oyin",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Dasturlanadigan robot to‘plami",
+"cat": "oyin",
+"cost": 25000,
+"min_days": 250,
+"stock": 3
+},
+{
+"title": "Elektronika konstruktori (mikrokontroller)",
+"cat": "oyin",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "Monitor 24 dyuym",
+"cat": "kompyuter",
+"cost": 22000,
+"min_days": 220,
+"stock": 3
+},
+{
+"title": "Monitor 27 dyuym",
+"cat": "kompyuter",
+"cost": 32000,
+"min_days": 320,
+"stock": 1
+},
+{
+"title": "Mexanik klaviatura",
+"cat": "kompyuter",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Geyming sichqoncha + gilamcha",
+"cat": "kompyuter",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Web-kamera Full HD",
+"cat": "kompyuter",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "USB mikrofon",
+"cat": "kompyuter",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "Tashqi SSD 1 TB",
+"cat": "kompyuter",
+"cost": 14000,
+"min_days": 140,
+"stock": 3
+},
+{
+"title": "Mini kompyuter",
+"cat": "kompyuter",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Rangli printer",
+"cat": "kompyuter",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Wi-Fi router",
+"cat": "kompyuter",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Powerbank 20 000 mAh + tez zaryadlovchi",
+"cat": "kompyuter",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Klaviatura + sichqoncha + noutbuk tagligi",
+"cat": "kompyuter",
+"cost": 11000,
+"min_days": 110,
+"stock": 3
+},
+{
+"title": "Kitoblar to‘plami (5 ta)",
+"cat": "kitob",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Kitoblar to‘plami (10 ta)",
+"cat": "kitob",
+"cost": 18000,
+"min_days": 180,
+"stock": 3
+},
+{
+"title": "IELTS tayyorlov kitoblari to‘plami",
+"cat": "kitob",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "DTM tayyorlov to‘plami",
+"cat": "kitob",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Elektron kitob o‘quvchi",
+"cat": "kitob",
+"cost": 18000,
+"min_days": 180,
+"stock": 3
+},
+{
+"title": "Rangli elektron kitob o‘quvchi",
+"cat": "kitob",
+"cost": 28000,
+"min_days": 280,
+"stock": 1
+},
+{
+"title": "Ensiklopediya to‘plami",
+"cat": "kitob",
+"cost": 15000,
+"min_days": 150,
+"stock": 3
+},
+{
+"title": "Bolalar kitoblari to‘plami",
+"cat": "kitob",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Jahon klassikasi: 20 ta kitob",
+"cat": "kitob",
+"cost": 30000,
+"min_days": 300,
+"stock": 1
+},
+{
+"title": "IELTS kursi: 1 oy",
+"cat": "kurs",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "IELTS kursi: 3 oy",
+"cat": "kurs",
+"cost": 34000,
+"min_days": 340,
+"stock": 1
+},
+{
+"title": "Dasturlash kursi: 1 oy",
+"cat": "kurs",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Dasturlash kursi: 3 oy",
+"cat": "kurs",
+"cost": 28000,
+"min_days": 280,
+"stock": 1
+},
+{
+"title": "Grafik dizayn kursi",
+"cat": "kurs",
+"cost": 20000,
+"min_days": 200,
+"stock": 3
+},
+{
+"title": "Ingliz tili kursi: 2 oy",
+"cat": "kurs",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Rus tili kursi: 2 oy",
+"cat": "kurs",
+"cost": 14000,
+"min_days": 140,
+"stock": 3
+},
+{
+"title": "DTM matematika: 3 oy",
+"cat": "kurs",
+"cost": 26000,
+"min_days": 260,
+"stock": 3
+},
+{
+"title": "Robototexnika kursi",
+"cat": "kurs",
+"cost": 20000,
+"min_days": 200,
+"stock": 3
+},
+{
+"title": "IELTS imtihon to‘lovi",
+"cat": "kurs",
+"cost": 29000,
+"min_days": 290,
+"stock": 1
+},
+{
+"title": "CEFR imtihon to‘lovi",
+"cat": "kurs",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "SAT tayyorlov kursi",
+"cat": "kurs",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Velosiped",
+"cat": "sport",
+"cost": 30000,
+"min_days": 300,
+"stock": 1
+},
+{
+"title": "Elektr samokat",
+"cat": "sport",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Skeytbord",
+"cat": "sport",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Rolik konki + himoya",
+"cat": "sport",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "Gantel to‘plami",
+"cat": "sport",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Futbol to‘pi + butsi",
+"cat": "sport",
+"cost": 11000,
+"min_days": 110,
+"stock": 3
+},
+{
+"title": "Basketbol to‘pi + halqa",
+"cat": "sport",
+"cost": 13000,
+"min_days": 130,
+"stock": 3
+},
+{
+"title": "Stol tennisi to‘plami",
+"cat": "sport",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Badminton to‘plami + setka",
+"cat": "sport",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Fitnes zal: 3 oy abonement",
+"cat": "sport",
+"cost": 15000,
+"min_days": 150,
+"stock": 3
+},
+{
+"title": "Suzish havzasi: 3 oy",
+"cat": "sport",
+"cost": 18000,
+"min_days": 180,
+"stock": 3
+},
+{
+"title": "Boks qo‘lqopi + mushtak qopi",
+"cat": "sport",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Turnik + yoga gilamchasi",
+"cat": "sport",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Yugurish krossovkasi",
+"cat": "sport",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "Velotrenajor",
+"cat": "sport",
+"cost": 32000,
+"min_days": 320,
+"stock": 1
+},
+{
+"title": "Noutbuk ryukzagi",
+"cat": "sumka",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Sayohat chamadoni",
+"cat": "sumka",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Sport kostyum",
+"cat": "sumka",
+"cost": 11000,
+"min_days": 110,
+"stock": 3
+},
+{
+"title": "Qishki kurtka",
+"cat": "sumka",
+"cost": 20000,
+"min_days": 200,
+"stock": 3
+},
+{
+"title": "Krossovka",
+"cat": "sumka",
+"cost": 14000,
+"min_days": 140,
+"stock": 3
+},
+{
+"title": "Quyosh ko‘zoynagi + soat to‘plami",
+"cat": "soat",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Akustik gitara",
+"cat": "musiqa",
+"cost": 14000,
+"min_days": 140,
+"stock": 3
+},
+{
+"title": "Elektron sintezator",
+"cat": "musiqa",
+"cost": 24000,
+"min_days": 240,
+"stock": 3
+},
+{
+"title": "Ukulele + onlayn kurs",
+"cat": "musiqa",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Elektro gitara to‘plami",
+"cat": "musiqa",
+"cost": 32000,
+"min_days": 320,
+"stock": 1
+},
+{
+"title": "Doira",
+"cat": "musiqa",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Skripka",
+"cat": "musiqa",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Samarqand–Buxoro sayohati (2 kun)",
+"cat": "sayohat",
+"cost": 20000,
+"min_days": 200,
+"stock": 3
+},
+{
+"title": "Chimyon: 1 kunlik dam olish",
+"cat": "sayohat",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Xivaga poyezd sayohati",
+"cat": "sayohat",
+"cost": 30000,
+"min_days": 300,
+"stock": 1
+},
+{
+"title": "Yozgi lager (1 hafta)",
+"cat": "sayohat",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Oilaviy kechki ovqat sertifikati",
+"cat": "sayohat",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Akvapark: oila uchun",
+"cat": "sayohat",
+"cost": 10000,
+"min_days": 100,
+"stock": 3
+},
+{
+"title": "Kino: 10 ta chipta",
+"cat": "sayohat",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Ish stoli",
+"cat": "uy",
+"cost": 16000,
+"min_days": 160,
+"stock": 3
+},
+{
+"title": "Ergonomik stul",
+"cat": "uy",
+"cost": 20000,
+"min_days": 200,
+"stock": 3
+},
+{
+"title": "Aqlli stol chirog‘i",
+"cat": "uy",
+"cost": 9000,
+"min_days": 90,
+"stock": 3
+},
+{
+"title": "Kitob javoni",
+"cat": "uy",
+"cost": 12000,
+"min_days": 120,
+"stock": 3
+},
+{
+"title": "O‘qish burchagi: stol + stul + chiroq",
+"cat": "uy",
+"cost": 36000,
+"min_days": 360,
+"stock": 1
+},
+{
+"title": "Proyektor",
+"cat": "uy",
+"cost": 24000,
+"min_days": 240,
+"stock": 3
+},
+{
+"title": "Aqlli televizor 32 dyuym",
+"cat": "uy",
+"cost": 26000,
+"min_days": 260,
+"stock": 3
+},
+{
+"title": "Havo tozalagich",
+"cat": "uy",
+"cost": 18000,
+"min_days": 180,
+"stock": 3
+}
+]
