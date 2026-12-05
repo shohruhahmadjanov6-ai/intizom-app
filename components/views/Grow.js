@@ -185,7 +185,7 @@ export function Friends() {
   if (!d) return <Loading error={error} onRetry={reload} />;
   const rw = d.rewards; const link = origin + '/r/' + d.code;
   const msg = `Men INTIZOM’da har kuni odat, fokus va challenge qilyapman. Qo‘shil, birga bellashamiz! Havola orqali kirsang +${rw.newUser} coin bonus:\n${link}`;
-  const steps = [[1, 'Havolani yuborasiz', 'Telegram yoki istalgan joyga'], [2, 'Do‘st qo‘shilib, birinchi ishini qiladi', `siz +${rw.join}, u ro‘yxatdan o‘tishda +${rw.newUser}`], [3, `${rw.days} kun faol bo‘ladi`, `siz yana +${rw.active}`]];
+  const steps = [[1, 'Havolani yuborasiz', 'Telegram yoki istalgan joyga'], [2, 'Do‘st havola orqali ro‘yxatdan o‘tadi', `siz +${rw.join}, u +${rw.newUser}`], [3, `${rw.days} kun faol bo‘ladi`, `siz yana +${rw.active}`]];
   return <>
     <main className="page">
       <div className="row"><Back href="/profil" /><h1 className="grow">Do‘st taklif qilish</h1></div>
@@ -202,7 +202,7 @@ export function Friends() {
       <div className="sec"><h2>Do‘stlarim</h2></div>
       {d.friends.length ? <div className="card list" style={{ padding: '4px 14px' }}>{d.friends.map((f, i) => (
         <div key={i} className="li"><Av name={f.name} id={i + 3} size={36} />
-          <div className="grow"><b>{f.name}</b><div className="tiny mute">{f.paid ? 'Faol do‘st ✓' : f.joined ? `${Math.min(f.active, rw.days)} / ${rw.days} faol kun` : 'Hali birinchi ishini qilmadi'}</div></div>
+          <div className="grow"><b>{f.name}</b><div className="tiny mute">{f.paid ? 'Faol do‘st ✓' : `${Math.min(f.active, rw.days)} / ${rw.days} faol kun`}</div></div>
           <span className={'pill ' + (f.paid ? 'ok' : f.joined ? 'gold' : '')}>{`+${f.paid ? rw.join + rw.active : f.joined ? rw.join : 0}`}</span></div>))}</div>
         : <div className="empty">Hali do‘st yo‘q. Birinchi taklifni yuboring!</div>}
       <Link className="card row" href="/challenge/friends3" style={{ textDecoration: 'none', color: 'var(--ink)' }}><span className="tile pink"><Ic n="target" s={20} /></span>
