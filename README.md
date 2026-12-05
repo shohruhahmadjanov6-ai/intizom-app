@@ -36,6 +36,17 @@ npm run build && npm test
 
 Admin kodini keyin almashtirish: `sudo bash deploy/kod_ozgartirish.sh`
 
+## Vercel'ga sinov uchun chiqarish
+**Diqqat:** Vercel'da baza va yuklangan fayllar vaqtinchalik papkada (`/tmp`) turadi. Ular tez-tez o'chib ketadi va foydalanuvchi ba'zan tizimdan chiqib qolishi mumkin. Bu faqat ko'rsatish va sinov uchun. Haqiqiy foydalanuvchilar uchun VPS yoki tashqi baza (masalan Turso) kerak.
+
+1. https://vercel.com/new orqali `intizom-app` reposini import qiling (Framework: Next.js, qolganini o'zgartirmang).
+2. **Environment Variables** ga qo'shing (qiymatlar faqat Vercel'da turadi, repoga yozilmaydi):
+   - `ADMIN_CODE` — admin kodi, kamida 12 belgi
+   - `ADMIN_PATH` — admin panel manzili, masalan `/panel-` va tasodifiy harflar
+   - `ADMIN_TELEGRAM` — ustozlar yozadigan Telegram username (@ belgisisiz)
+   - `COOKIE_SECURE` = `1`
+3. Deploy bosing. `main` ga har yangi commitda Vercel saytni o'zi yangilaydi.
+
 ## Yangilash
 ```
 cd intizom-app && git pull && sudo bash deploy/yangilash.sh
