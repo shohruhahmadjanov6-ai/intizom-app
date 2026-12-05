@@ -2,7 +2,7 @@
 
 O'quvchi, ustoz va admin uchun intizom ilovasi: vazifalar isbot bilan topshiriladi, coinlar, reyting, challenge, guruh chatlari, onlayn darslar va sovg'alar.
 
-Next.js 16 (App Router), React 19, oddiy JavaScript, `output: 'standalone'`, ma'lumotlar bazasi `node:sqlite` (Node.js 22.13+).
+Next.js 16 (App Router), React 19, oddiy JavaScript, `output: 'standalone'`, ma'lumotlar bazasi PostgreSQL (Vercel'da Neon), fayllar Vercel Blob (private) yoki serverda diskda.
 
 ## Tuzilma
 - `app/`, `components/`, `lib/` — sayt kodi (`lib/server/api.mjs` — API va baza)
@@ -16,10 +16,11 @@ Next.js 16 (App Router), React 19, oddiy JavaScript, `output: 'standalone'`, ma'
   - `intizom.env.example` — sozlamalar namunasi (haqiqiy qiymatlar faqat serverda)
 
 ## Ishlab chiquvchi uchun
+PostgreSQL kerak. `DATABASE_URL` ni bering (jadvallar birinchi so'rovda o'zi yaratiladi):
 ```
 npm ci
-npm run dev        # http://localhost:8080
-npm run build && npm test
+DATABASE_URL=postgres://user:parol@127.0.0.1:5432/intizom npm run dev   # http://localhost:8080
+npm run build && npm test   # testlar vaqtinchalik baza yaratadi: TEST_DATABASE_URL (standart: postgres://postgres:pg@127.0.0.1:5432/postgres)
 ```
 
 ## VPS ga o'rnatish (Ubuntu 22.04 yoki 24.04)
@@ -36,22 +37,24 @@ npm run build && npm test
 
 Admin kodini keyin almashtirish: `sudo bash deploy/kod_ozgartirish.sh`
 
-## Vercel'ga sinov uchun chiqarish
-**Diqqat:** Vercel'da baza va yuklangan fayllar vaqtinchalik papkada (`/tmp`) turadi. Ular tez-tez o'chib ketadi va foydalanuvchi ba'zan tizimdan chiqib qolishi mumkin. Bu faqat ko'rsatish va sinov uchun. Haqiqiy foydalanuvchilar uchun VPS yoki tashqi baza (masalan Turso) kerak.
+## Vercel'ga chiqarish
+Ma'lumotlar Neon Postgres'da, yuklangan fayllar (isbot rasmlari, ovozlar, sovg'a rasmlari) Vercel Blob'da (Private) saqlanadi.
 
-1. https://vercel.com/new orqali `intizom-app` reposini import qiling (Framework: Next.js, qolganini o'zgartirmang).
+1. Vercel loyihasida **Storage** bo'limidan Neon (Postgres) va Blob (Private) ni ulang. `DATABASE_URL` va `BLOB_STORE_ID` o'zi qo'shiladi; Blob OIDC orqali ishlaydi, token kerak emas.
 2. **Environment Variables** ga qo'shing (qiymatlar faqat Vercel'da turadi, repoga yozilmaydi):
    - `ADMIN_CODE` — admin kodi, kamida 12 belgi
    - `ADMIN_PATH` — admin panel manzili, masalan `/panel-` va tasodifiy harflar
    - `ADMIN_TELEGRAM` — ustozlar yozadigan Telegram username (@ belgisisiz)
    - `COOKIE_SECURE` = `1`
-3. Deploy bosing. `main` ga har yangi commitda Vercel saytni o'zi yangilaydi.
+3. `main` ga har yangi commitda Vercel saytni o'zi yangilaydi. Jadvallar birinchi so'rovda avtomatik yaratiladi.
+
+Cheklov: Vercel'da bitta fayl 4 MB gacha (Vercel funksiyalari 4.5 MB dan katta so'rov qabul qilmaydi).
 
 ## Yangilash
 ```
 cd intizom-app && git pull && sudo bash deploy/yangilash.sh
 ```
-Avval baza zaxiralanadi; yangi versiya ishga tushmasa, eskisi avtomatik qaytadi. Pilot versiyasidan o'tishda ham shu buyruq yetarli: baza (`/var/lib/intizom`), sozlamalar va admin manzili saqlanadi.
+Avval baza zaxiralanadi; yangi versiya ishga tushmasa, eskisi avtomatik qaytadi. Eslatma: eski pilot SQLite bazasidan (`/var/lib/intizom/intizom.db`) PostgreSQL'ga ma'lumot ko'chirish hali yo'q.
 
 ## Xavfsizlik
 - Admin kodi, admin panel manzili va `.env` fayllari **hech qachon** repoga yuklanmaydi. Ular faqat serverdagi `/etc/intizom/intizom.env` da turadi.

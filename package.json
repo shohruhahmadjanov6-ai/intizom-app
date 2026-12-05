@@ -2,9 +2,9 @@
   "name": "intizom",
   "version": "0.2.0",
   "private": true,
-  "description": "INTIZOM: o\u2018quvchi, ustoz va admin uchun intizom ilovasi (Next.js)",
+  "description": "INTIZOM: o‘quvchi, ustoz va admin uchun intizom ilovasi (Next.js)",
   "engines": {
-    "node": ">=22.13"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "next dev -p 8080",
@@ -13,7 +13,9 @@
     "test": "node --no-warnings --test test/*.test.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "next": "16.5.0",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

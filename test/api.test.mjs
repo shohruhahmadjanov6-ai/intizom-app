@@ -5,6 +5,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import pg from 'pg';
+
+// Testlar uchun alohida, vaqtinchalik PostgreSQL baza yaratiladi (TEST_DATABASE_URL — server ulanishi, odatda .../postgres)
+const ADMIN_DB = process.env.TEST_DATABASE_URL || 'postgres://postgres:pg@127.0.0.1:5432/postgres';
+const DB_NAME = 'iz_test_' + process.pid + '_' + Date.now();
+const DB_URL = ADMIN_DB.replace(/\/[^/?]*(\?|$)/, '/' + DB_NAME + '$1');
+async function adminQuery(sql) { const c = new pg.Client({ connectionString: ADMIN_DB }); await c.connect(); try { await c.query(sql); } finally { await c.end(); } }
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'iz-'));
 const PORT = 18000 + Math.floor(Math.random() * 1000);
@@ -31,13 +38,15 @@ class Client {
 }
 
 test.before(async () => {
-  proc = spawn(process.execPath, ['--no-warnings', SERVER], { env: { ...process.env, PORT: String(PORT), HOSTNAME: '127.0.0.1', DATA_DIR: dir,
+  await adminQuery(`CREATE DATABASE ${DB_NAME}`);
+  proc = spawn(process.execPath, ['--no-warnings', SERVER], { env: { ...process.env, PORT: String(PORT), HOSTNAME: '127.0.0.1', DATA_DIR: dir, DATABASE_URL: DB_URL,
     ADMIN_CODE: 'sinov-admin-kodi-123', ADMIN_PATH: '/maxfiy-panel', NODE_ENV: 'production' }, stdio: ['ignore', 'ignore', 'inherit'] });
   base = 'http://127.0.0.1:' + PORT;
   for (let i = 0; i < 100; i++) { try { if ((await fetch(base + '/healthz')).ok) return; } catch {} await new Promise((r) => setTimeout(r, 100)); }
   throw new Error('Server ishga tushmadi');
 });
-test.after(() => { proc.kill(); fs.rmSync(dir, { recursive: true, force: true }); });
+test.after(async () => { proc.kill(); fs.rmSync(dir, { recursive: true, force: true });
+  await new Promise((r) => setTimeout(r, 300)); await adminQuery(`DROP DATABASE IF EXISTS ${DB_NAME} WITH (FORCE)`); });
 
 const admin = new Client(), teacher = new Client(), stu = new Client(), stu2 = new Client(), other = new Client();
 let gid, gcode, taskId, subId, fileId;
@@ -282,4 +291,30 @@ test('admin kodi juda ko‘p xato kiritilsa bloklanadi', async () => {
   const c = new Client(); let last;
   for (let i = 0; i < 6; i++) last = await c.post('/api/admin/login', { code: 'xato' + i });
   assert.equal(last.status, 429);
+});
+
+test('qolgan yo‘llar: savollar, guruh amallari, reyting, chiqish', async () => {
+  const q = await teacher.get('/api/teacher/inbox'); assert.equal(q.status, 200); assert.ok(Array.isArray(q.data.questions));
+  const sid = (await stu.get('/api/me')).data.user.id;
+  assert.equal((await stu.post('/api/chat/' + (await teacher.get('/api/me')).data.user.id, { body: 'Yana savol' })).status, 200);
+  const q2 = await teacher.get('/api/teacher/inbox'); assert.ok(q2.data.questions.some((x) => x.student_id === sid && x.last === 'Yana savol'));
+  const all = await stu.get('/api/rating?scope=all&period=month'); assert.equal(all.status, 200); assert.ok(all.data.rows.length >= 1);
+  const grp = await stu.get('/api/rating?scope=group'); assert.equal(grp.status, 200);
+  const g = await teacher.get('/api/teacher/groups/' + gid); assert.equal(g.status, 200); assert.ok(g.data.members.length >= 2);
+  assert.equal((await teacher.post(`/api/teacher/groups/${gid}/rename`, { name: 'DTM matematika 2' })).status, 200);
+  const nc = await teacher.post(`/api/teacher/groups/${gid}/newcode`); assert.match(nc.data.code, /^[A-Z0-9]{6}$/);
+  const g10 = (await teacher.get('/api/teacher/groups')).data.groups.find((x) => x.name === 'G10');
+  assert.equal((await teacher.post(`/api/teacher/groups/${g10.id}/archive`)).status, 200);
+  assert.equal((await teacher.get('/api/teacher/groups')).data.groups.length, 9);
+  const s2id = (await stu2.get('/api/me')).data.user.id;
+  assert.equal((await teacher.post(`/api/teacher/groups/${gid}/remove/${s2id}`)).status, 200);
+  assert.equal((await stu2.get('/api/today')).data.tasks.length, 0);
+  const users = await admin.get('/api/admin/users?q=sardor'); assert.equal(users.data.users.length, 1, 'qidiruv katta-kichik harfga qaramaydi');
+  const tc = await admin.post('/api/admin/teacher-codes', {}); assert.equal((await admin.post(`/api/admin/teacher-codes/${tc.data.code}/revoke`)).status, 200);
+  assert.equal((await stu2.post('/api/teacher/activate', { code: tc.data.pretty })).status, 400);
+  const gift = (await admin.get('/api/admin/gifts')).data.gifts[0];
+  assert.equal((await admin.post(`/api/admin/gifts/${gift.id}/archive`)).status, 200);
+  assert.equal((await new Client().get('/api/config')).status, 200);
+  assert.equal((await stu2.post('/api/logout')).status, 200); assert.equal((await stu2.get('/api/me')).status, 401);
+  assert.equal((await admin.post('/api/admin/logout')).status, 200); assert.equal((await admin.get('/api/admin/stats')).status, 401);
 });
