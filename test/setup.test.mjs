@@ -57,3 +57,19 @@ test('birinchi sozlash bir marta ishlaydi, keyin yopiladi', async () => {
   assert.equal((await req('GET', '/api/admin/stats', null, ck)).status, 200);
   assert.equal((await req('GET', '/api/config')).data.adminTelegram, 'intizom_admin');
 });
+
+test('Profil → Sozlamalar → Admin: faqat egaga, kod bilan, manzil har safar', async () => {
+  const reg = async (name, phone) => { const r = await req('POST', '/api/register', { name, phone, pin: '1234', role: 'self' }); return r.headers.getSetCookie()[0].split(';')[0]; };
+  const owner = await reg('Ega', '+998901110000'), guest = await reg('Mehmon', '+998902220000');
+  assert.equal((await req('GET', '/api/me', null, owner)).data.admin.show, true, 'ega hali yo‘q: hammaga ko‘rinadi');
+  assert.equal((await req('GET', '/api/owner', null, owner)).data.open, null);
+  assert.equal((await req('POST', '/api/owner/enter', { code: 'xato-xato-xato' }, owner)).status, 400, 'xato kod 401 emas (ilovadan chiqarib yubormaydi)');
+  const e = await req('POST', '/api/owner/enter', { code: 'uzun-maxfiy-kod-1' }, owner); assert.equal(e.status, 200); assert.match(e.data.path, /^\/panel-[0-9a-f]{16}$/);
+  const both = owner + '; ' + e.headers.getSetCookie()[0].split(';')[0];
+  assert.equal((await req('GET', '/api/owner', null, both)).data.open, e.data.path, 'admin sessiyasi bo‘lsa to‘g‘ri ochiladi');
+  assert.equal((await req('GET', '/api/admin/stats', null, both)).status, 200);
+  assert.equal((await req('GET', '/api/me', null, guest)).data.admin.show, false, 'boshqalarga ko‘rinmaydi');
+  assert.equal((await req('GET', '/api/owner', null, guest)).status, 404);
+  assert.equal((await req('POST', '/api/owner/enter', { code: 'uzun-maxfiy-kod-1' }, guest)).status, 404);
+  assert.equal((await req('GET', '/api/owner')).status, 401);
+});

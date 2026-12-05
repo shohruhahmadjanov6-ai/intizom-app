@@ -59,6 +59,33 @@ export function Rating() {
 const LINKS = [['/natija', 'chart', 'blue', 'Haftalik natija', 'Grafik va ota-onaga hisobot'], ['/dostlar', 'gift', 'gold', 'Do‘st taklif qilish', 'Har do‘st uchun 500 coin'],
   ['/sovgalar', 'gift', 'gold', 'Sovg‘alar', 'Coin’ni sovg‘aga almashtirish'], ['/challenge', 'target', 'violet', 'Challenge', '20 ta sinov'], ['/fokus', 'clock', '', 'Fokus taymer', '15–90 daqiqa'], ['/premium', 'crown', 'gold', 'Premium', 'Tez orada · pilotda bepul']];
 
+// Sozlamalar → Admin: faqat sayt egasiga ko'rinadi; admin kodini so'raydi va admin panelni ochadi
+function AdminItem() {
+  const [open, setOpen] = useState(false); const [code, setCode] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true); setErr('');
+    try {
+      const w = await api('GET', '/api/owner');
+      if (!w.configured) { window.location.href = '/sozlash'; return; }
+      if (w.open) { window.location.href = w.open; return; }
+      setOpen(true);
+    } catch (x) { setErr(x.message); } finally { setBusy(false); }
+  };
+  return <>
+    <button type="button" className="li" style={{ width: '100%', background: 'none', border: 0, color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer' }} disabled={busy} onClick={go}>
+      <span className="tile sm"><Ic n="shield" s={18} /></span><span className="grow"><b>Admin</b><div className="tiny mute">Boshqaruv panelini ochish</div></span><Ic n="next" s={16} />
+    </button>
+    {open ? <form className="stack" style={{ padding: '4px 0 12px' }} onSubmit={async (e) => {
+      e.preventDefault(); setBusy(true); setErr('');
+      try { const d = await api('POST', '/api/owner/enter', { code }); window.location.href = d.path; } catch (x) { setErr(x.message); setBusy(false); }
+    }}>
+      <input className="input" type="password" autoComplete="current-password" placeholder="Admin kodi" aria-label="Admin kodi" autoFocus value={code} onChange={(e) => setCode(e.target.value)} />
+      <button className="btn block" type="submit" disabled={busy || !code}>Kirish</button>
+    </form> : null}
+    {err ? <div className="err" role="alert">{err}</div> : null}
+  </>;
+}
+
 export function Profile() {
   const { me } = useSession(); const router = useRouter(); const u = me.user;
   const [theme, setTheme] = useState(() => ls('iz_theme') || 'auto');
@@ -76,6 +103,7 @@ export function Profile() {
         <button key={k} type="button" className={'chip' + (theme === k ? ' on' : '')} onClick={() => { ls('iz_theme', k); applyTheme(k); setTheme(k); }}><Ic n={i} s={16} />{n}</button>))}</div></div>
       {student ? <Link className="card row" href="/ulanish" style={{ textDecoration: 'none', color: 'var(--ink)' }}><span className="tile violet"><Ic n="link" /></span><span className="grow b">Ustozga ulanish</span><Ic n="next" s={18} /></Link> : null}
       {student ? <Link className="card row" href="/ustoz-kodi" style={{ textDecoration: 'none', color: 'var(--ink)' }}><span className="tile"><Ic n="cap" /></span><span className="grow"><b>Ustozmisiz?</b><div className="small mute">Admin bergan kod bilan ustoz panelini oching</div></span><Ic n="next" s={18} /></Link> : null}
+      {me.admin && me.admin.show ? <div className="card list" style={{ padding: '2px 14px' }}><div className="tiny mute" style={{ padding: '10px 0 2px' }}>Sozlamalar</div><AdminItem /></div> : null}
       <div className="card small mute">Coin qanday yig‘iladi: odat +3, o‘z ishingiz +5, fokus har 5 daqiqaga +1 (bularning jami kuniga 60 tagacha), 7 kunlik seriya +25, challenge 70–500, do‘st taklifi +500, ustoz vazifasi ustoz belgilagancha. Daraja umrbod yig‘ilgan coin bo‘yicha, sarflansa ham tushmaydi.</div>
       <button className="btn ghost" type="button" onClick={async () => { await api('POST', '/api/logout'); router.push('/'); window.dispatchEvent(new Event('iz:logout')); }}>Chiqish</button>
     </main>
