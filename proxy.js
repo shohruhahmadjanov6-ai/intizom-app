@@ -1,18 +1,23 @@
 import { NextResponse } from 'next/server';
 
-// Admin panel yashirin manzilda (ADMIN_PATH). Ichki sahifa /kp ga to'g'ridan-to'g'ri kirib bo'lmaydi.
+// Admin panel yashirin manzilda. Ichki sahifa /kp ga to'g'ridan-to'g'ri kirib bo'lmaydi.
+// ADMIN_CODE muhitda bo'lsa: ADMIN_PATH (yoki /boshqaruv). Bo'lmasa: /sozlash da yaratilgan /panel-xxxxxxxxxxxxxxxx
+// (manzil haqiqiyligini /kp sahifasi bazadan tekshiradi).
+const ENV_ADMIN = !!process.env.ADMIN_CODE;
 const ADMIN_PATH = (() => { const p = '/' + String(process.env.ADMIN_PATH || '/boshqaruv').replace(/^\/+|\/+$/g, ''); return p === '/' ? '/boshqaruv' : p; })();
+const isAdminPath = (p) => (ENV_ADMIN ? p === ADMIN_PATH || p === ADMIN_PATH + '/' : /^\/panel-[0-9a-f]{16}\/?$/.test(p));
 
-// Ichki belgi: serverdagi ADMIN_CODE dan hosil qilinadi (tashqaridan bilib bo'lmaydi)
+// Ichki belgi: server sirlaridan hosil qilinadi (tashqaridan bilib bo'lmaydi)
 async function adminKey() {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kp:' + (process.env.ADMIN_CODE || '')));
+  const secret = process.env.ADMIN_CODE || process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kp:' + secret));
   return Buffer.from(d).toString('hex');
 }
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   let rewrite = null; const key = await adminKey();
-  if (pathname === ADMIN_PATH || pathname === ADMIN_PATH + '/') rewrite = new URL('/kp', request.url);
+  if (isAdminPath(pathname)) rewrite = new URL('/kp', request.url);
   // /kp ga faqat yashirin manzildan qayta yo'naltirilgan so'rov o'tadi (proxy ichki so'rovda ham ishlaydi)
   const inner = pathname === '/kp' || pathname.startsWith('/kp/');
   if (inner && request.headers.get('x-iz-admin') !== key) return new NextResponse('Topilmadi', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -29,8 +34,8 @@ export async function proxy(request) {
   ].join('; ');
   const headers = new Headers(request.headers);
   // Ichki admin sahifasi faqat yashirin manzil orqali ochiladi: belgini tashqaridan qo'yib bo'lmaydi
-  if (!inner) headers.delete('x-iz-admin');
-  if (rewrite) headers.set('x-iz-admin', key);
+  if (!inner) { headers.delete('x-iz-admin'); headers.delete('x-iz-admin-path'); }
+  if (rewrite) { headers.set('x-iz-admin', key); headers.set('x-iz-admin-path', pathname); }
   headers.set('x-nonce', nonce);
   headers.set('Content-Security-Policy', csp);
   const res = rewrite ? NextResponse.rewrite(rewrite, { request: { headers } }) : NextResponse.next({ request: { headers } });

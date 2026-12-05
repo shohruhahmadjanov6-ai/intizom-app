@@ -41,11 +41,9 @@ Admin kodini keyin almashtirish: `sudo bash deploy/kod_ozgartirish.sh`
 Ma'lumotlar Neon Postgres'da, yuklangan fayllar (isbot rasmlari, ovozlar, sovg'a rasmlari) Vercel Blob'da (Private) saqlanadi.
 
 1. Vercel loyihasida **Storage** bo'limidan Neon (Postgres) va Blob (Private) ni ulang. `DATABASE_URL` va `BLOB_STORE_ID` o'zi qo'shiladi; Blob OIDC orqali ishlaydi, token kerak emas.
-2. **Environment Variables** ga qo'shing (qiymatlar faqat Vercel'da turadi, repoga yozilmaydi):
-   - `ADMIN_CODE` — admin kodi, kamida 12 belgi
-   - `ADMIN_PATH` — admin panel manzili, masalan `/panel-` va tasodifiy harflar
-   - `ADMIN_TELEGRAM` — ustozlar yozadigan Telegram username (@ belgisisiz)
-   - `COOKIE_SECURE` = `1`
+2. **Admin sozlash (bir marta):** deploydan keyin darhol `https://SAYT/sozlash` ni oching, admin kodini (kamida 12 belgi) va Telegram username'ni kiriting. Kod bazada faqat xesh holida saqlanadi, admin panelning maxfiy manzili (`/panel-...`) bir marta ko'rsatiladi. Shundan keyin `/sozlash` butunlay yopiladi.
+   - Muqobil: Environment Variables'da `ADMIN_CODE`, `ADMIN_PATH`, `ADMIN_TELEGRAM` berilsa, ular ustun turadi (masalan, kodni unutsangiz).
+   - `COOKIE_SECURE` Vercel'da avtomatik yoqilgan.
 3. `main` ga har yangi commitda Vercel saytni o'zi yangilaydi. Jadvallar birinchi so'rovda avtomatik yaratiladi.
 
 Cheklov: Vercel'da bitta fayl 4 MB gacha (Vercel funksiyalari 4.5 MB dan katta so'rov qabul qilmaydi).
