@@ -62,6 +62,7 @@ a.card{transition:border-color .15s,transform .15s}a.card:hover{border-color:var
 .btn.sm{min-height:38px;border-radius:11px;padding:0 14px;font-size:14px}
 .btn.block{width:100%}
 .btn:disabled{opacity:.55;cursor:default;transform:none}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer;text-align:left;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
 .iconbtn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--edge2);background:var(--panel);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .iconbtn.acc{background:var(--acc);color:var(--accInk);border:0}
 .iconbtn.ghosty{border:0;background:transparent;color:var(--faint);width:36px;height:36px}
