@@ -135,7 +135,7 @@ export function Profile() {
       {student ? <Link className="card row" href="/ustoz-kodi" style={{ textDecoration: 'none', color: 'var(--ink)' }}><span className="tile"><Ic n="cap" /></span><span className="grow"><b>Ustozmisiz?</b><div className="small mute">Admin bergan kod bilan ustoz panelini oching</div></span><Ic n="next" s={18} /></Link> : null}
       {me.admin && me.admin.show ? <div className="card list" style={{ padding: '2px 14px' }}><div className="tiny mute" style={{ padding: '10px 0 2px' }}>Sozlamalar</div><AdminItem /></div> : null}
       <div className="card small mute">Coin qanday yig‘iladi: odat +3, o‘z ishingiz +5, fokus har 5 daqiqaga +1 (bularning jami kuniga 60 tagacha), 7 kunlik seriya +25, challenge 70–500, do‘st taklifi +500, ustoz vazifasi ustoz belgilagancha. Daraja umrbod yig‘ilgan coin bo‘yicha, sarflansa ham tushmaydi.</div>
-      <button className="btn ghost" type="button" onClick={async () => { await api('POST', '/api/logout'); router.push('/'); window.dispatchEvent(new Event('iz:logout')); }}>Chiqish</button>
+      <button className="btn ghost" type="button" onClick={async () => { await api('POST', '/api/logout'); ss('iz_mode', 'login'); router.push('/'); window.dispatchEvent(new Event('iz:logout')); }}>Chiqish</button>
     </main>
     <Nav active="/profil" />
   </>;

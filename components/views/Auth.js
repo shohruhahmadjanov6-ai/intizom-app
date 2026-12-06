@@ -2,7 +2,7 @@
 // Kirish va ro'yxatdan o'tish
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, ss, toast } from '@/lib/client/core';
+import { api, ls, ss, toast } from '@/lib/client/core';
 import { Err, Ic, useAction } from '@/components/ui';
 
 const ROLES = [['student', 'book', 'O‘quvchiman', 'Kurs, DTM, IELTS. Ustoz vazifalari va reja.'], ['self', 'leaf', 'O‘zim uchun', 'Odat, fokus taymer, challenge va reja.'], ['teacher', 'cap', 'Ustozman', 'Vazifa berasiz, isbotlarni tekshirasiz.']];
@@ -13,9 +13,11 @@ const FEATS = [['target', '20 ta challenge va fokus taymer', 'Kitob, sport, til,
 export default function Auth({ onDone }) {
   const router = useRouter();
   const [refCode] = useState(() => ss('iz_ref'));
-  const [mode, setModeS] = useState(() => (refCode ? 'reg' : ss('iz_mode') || 'reg'));
+  // Shu qurilmada avval kirgan bo'lsa (masalan "Chiqish"dan keyin) darhol "Kirish" oynasi va raqami tayyor turadi
+  const [lastPhone] = useState(() => ls('iz_phone') || '');
+  const [mode, setModeS] = useState(() => (refCode ? 'reg' : ss('iz_mode') || (lastPhone ? 'login' : 'reg')));
   const [role, setRole] = useState('student');
-  const [f, setF] = useState({ name: '', phone: '', pin: '' });
+  const [f, setF] = useState({ name: '', phone: lastPhone, pin: '' });
   const { busy, err, setErr, run } = useAction();
   const setMode = (m) => { setModeS(m); ss('iz_mode', m); setErr(''); };
   const reg = mode === 'reg';
@@ -23,11 +25,13 @@ export default function Auth({ onDone }) {
   const submit = (ev) => { ev.preventDefault(); run(async () => {
     const r = reg ? await api('POST', '/api/register', { name: f.name, phone: f.phone, pin: f.pin, role, ref: refCode || undefined })
       : await api('POST', '/api/login', { phone: f.phone, pin: f.pin });
-    ss('iz_ref', null);
-    if (reg && refCode) toast('Xush kelibsiz! +100 coin bonus', true);
+    ss('iz_ref', null); ss('iz_mode', null); ls('iz_phone', r.user.phone);
+    const fresh = reg && !r.existing;
+    if (r.existing) toast('Hisobingiz topildi, xush kelibsiz!');
+    if (fresh && refCode) toast('Xush kelibsiz! +100 coin bonus', true);
     const pending = ss('iz_join');
     // Yangi o'quvchi va "o'zim uchun" foydalanuvchi avval maqsad so'rovnomasidan o'tadi (ustozga ulanish keyin, Bugun ekranidan)
-    const to = pending ? '/ulanish/' + pending : reg && role === 'teacher' ? '/ustoz-kodi' : reg ? '/maqsad/yangi' : r.user.role === 'teacher' ? '/xabarlar' : '/';
+    const to = pending ? '/ulanish/' + pending : fresh && role === 'teacher' ? '/ustoz-kodi' : fresh ? '/maqsad/yangi' : r.user.role === 'teacher' ? '/xabarlar' : '/';
     await onDone(); router.push(to);
   }); };
   const inp = (k, props) => <input className="input" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} {...props} />;
@@ -41,7 +45,7 @@ export default function Auth({ onDone }) {
         <div className="feats">{FEATS.map(([i, a, b]) => <div className="feat" key={i}><span className="tile"><Ic n={i} s={20} /></span><div><b>{a}</b><div className="small mute">{b}</div></div></div>)}</div>
       </aside>
       <form className="page auth-form" onSubmit={submit}>
-        <div className="auth-head"><h1>{reg ? 'Hisob yarating' : 'Xush kelibsiz'}</h1><div className="mute">Bir daqiqada. Kod yoki email kerak emas.</div></div>
+        <div className="auth-head"><h1>{reg ? 'Hisob yarating' : 'Xush kelibsiz'}</h1><div className="mute">Bir daqiqada. SMS yoki email kerak emas.</div></div>
         <div className="tabs">
           <button type="button" className={reg ? 'on' : undefined} onClick={() => setMode('reg')}>Ro‘yxatdan o‘tish</button>
           <button type="button" className={!reg ? 'on' : undefined} onClick={() => setMode('login')}>Kirish</button>
