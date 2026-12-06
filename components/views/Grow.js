@@ -8,6 +8,68 @@ import { Av, Back, celebrate, coinBurst, Err, Ic, LevelCard, Loading, Ring, useA
 import { Nav, useSession } from '@/components/session';
 import { ChCard, UNIT } from './parts';
 
+// ---------- haftalik ulashish kartasi (Story uchun rasm, 1080x1920) ----------
+function wrapLines(ctx, text, maxW) {
+  const words = String(text).split(' '); const out = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out.slice(0, 3);
+}
+async function weekCardPng({ name, activeDays, days, streak, coins, goal, ref, origin }) {
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  try { await document.fonts.ready; } catch { /* shrift bo'lmasa ham chiziladi */ }
+  const F = (w, s) => `${w} ${s}px Manrope, Inter, system-ui, sans-serif`;
+  x.fillStyle = '#0d1219'; x.fillRect(0, 0, W, H);
+  const card = (y, h) => { x.fillStyle = '#13261f'; x.strokeStyle = '#2f5a48'; x.lineWidth = 3; x.beginPath(); x.roundRect(80, y, W - 160, h, 48); x.fill(); x.stroke(); };
+  x.fillStyle = '#a2e6c3'; x.beginPath(); x.roundRect(80, 120, 84, 84, 24); x.fill();
+  x.strokeStyle = '#0d2a1f'; x.lineWidth = 12; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(102, 164); x.lineTo(118, 180); x.lineTo(146, 146); x.stroke();
+  x.fillStyle = '#f4f7fc'; x.font = F(800, 40); x.fillText('I N T I Z O M', 192, 176);
+  x.fillStyle = '#9fb0c4'; x.font = F(600, 40); x.fillText(name + ' · haftalik natija', 80, 300);
+  card(360, 760);
+  x.fillStyle = '#f4f7fc'; x.font = F(800, 200); x.fillText(`${activeDays}/7`, 140, 600);
+  x.fillStyle = '#b6d8c6'; x.font = F(600, 44); x.fillText('kun intizom bilan', 150, 680);
+  const max = Math.max(1, ...days.map((d) => d.v)); const bw = 90, gap = (W - 320 - 7 * bw) / 6;
+  days.forEach((d, i) => { const h = Math.max(10, Math.round(220 * d.v / max)); const bx = 160 + i * (bw + gap);
+    x.fillStyle = d.v ? '#a2e6c3' : '#2f5a48'; x.beginPath(); x.roundRect(bx, 960 - h, bw, h, 14); x.fill();
+    x.fillStyle = '#b6d8c6'; x.font = F(700, 34); x.textAlign = 'center'; x.fillText(d.l, bx + bw / 2, 1020); x.textAlign = 'left'; });
+  x.fillStyle = '#ff9a6b'; x.font = F(800, 56); x.fillText(`${streak} kun seriya`, 150, 1090);
+  x.fillStyle = '#f5c66b'; x.textAlign = 'right'; x.fillText(`+${coins} coin`, W - 150, 1090); x.textAlign = 'left';
+  if (goal) {
+    card(1160, 380);
+    x.fillStyle = '#b6d8c6'; x.font = F(800, 34); x.fillText('M A Q S A D', 140, 1240);
+    x.fillStyle = '#f4f7fc'; x.font = F(800, 64); let y = 1330; for (const l of wrapLines(x, goal.title, W - 280)) { x.fillText(l, 140, y); y += 76; }
+    x.fillStyle = '#21453a'; x.beginPath(); x.roundRect(140, 1460, W - 280, 22, 11); x.fill();
+    const pct = goal.msTotal ? goal.msDone / goal.msTotal : 0; if (pct) { x.fillStyle = '#a2e6c3'; x.beginPath(); x.roundRect(140, 1460, Math.max(22, (W - 280) * pct), 22, 11); x.fill(); }
+    x.fillStyle = '#b6d8c6'; x.font = F(600, 34); x.fillText(`Bosqichlar ${goal.msDone}/${goal.msTotal} · ${goal.daysLeft} kun qoldi`, 140, 1525);
+  }
+  x.fillStyle = '#f4f7fc'; x.font = F(800, 52); x.fillText('Sen ham qo‘shil', 80, 1700);
+  x.fillStyle = '#a2e6c3'; x.font = F(700, 40); x.fillText((origin || '').replace(/^https?:\/\//, '') + (ref ? '/r/' + ref : ''), 80, 1770);
+  return await new Promise((r) => c.toBlob(r, 'image/png'));
+}
+function WeekCard({ d, u, refCode, origin }) {
+  const [busy, setBusy] = useState(false);
+  const activeDays = d.days.filter((x) => x.habits || x.own || x.subs || x.focus).length;
+  const coins = d.days.reduce((s, x) => s + x.coins, 0);
+  const days = d.days.map((x) => { const wd = WD[new Date(x.day + 'T12:00:00').getDay()]; return { l: wd.charAt(0).toUpperCase() + wd.slice(1, 2), v: x.habits + x.own + x.subs + (x.focus ? 1 : 0) }; });
+  const save = async () => {
+    setBusy(true);
+    try {
+      const blob = await weekCardPng({ name: u.name.split(' ')[0], activeDays, days, streak: d.streak, coins, goal: d.goal, ref: refCode, origin });
+      const file = new File([blob], 'intizom-natija.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: 'Mening INTIZOM haftam' }); }
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'intizom-natija.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Rasm saqlandi ✓'); }
+    } catch (e) { if (e && e.name !== 'AbortError') toast('Rasm tayyorlanmadi'); } finally { setBusy(false); }
+  };
+  return (
+    <div className="card hero stack">
+      <div className="row tiny b caps" style={{ color: 'var(--heroMute)', justifyContent: 'space-between' }}><span>Ulashish kartasi</span><span>{u.name.split(' ')[0]}</span></div>
+      <div className="row" style={{ alignItems: 'baseline', gap: 10 }}><span className="hero-n" style={{ fontSize: 44 }}>{`${activeDays}/7`}</span><span className="small" style={{ color: 'var(--heroMute)' }}>kun intizom bilan</span></div>
+      {d.goal ? <div className="small">{'Maqsad: '}<b>{d.goal.title}</b>{` · bosqichlar ${d.goal.msDone}/${d.goal.msTotal}`}</div> : null}
+      <div className="small" style={{ color: 'var(--heroMute)' }}>Story yoki Telegram uchun rasm. Do‘stingiz havolangiz orqali qo‘shilsa, sizga +200 coin.</div>
+      <button className="btn" type="button" disabled={busy} onClick={save}><Ic n="share" s={18} />{busy ? 'Tayyorlanmoqda…' : 'Rasm sifatida ulashish'}</button>
+    </div>
+  );
+}
+
 // ---------- challenge ----------
 export function Challenges() {
   const { data: d, error, reload } = useLoad(() => api('GET', '/api/challenges'));
@@ -152,7 +214,7 @@ export function Stats() {
   const max = Math.max(10, ...d.days.map((x) => x.coins));
   const tiles = [['check', 'Odatlar', sum('habits'), 'marta belgilandi'], ['clock', 'Fokus', sum('focus'), 'daqiqa'], ['camera', 'Vazifalar', sum('subs'), 'topshirildi'],
     ['star', 'O‘rtacha baho', d.avgGrade == null ? '—' : d.avgGrade, d.graded ? `${d.graded} ta baho` : 'hali baho yo‘q'], ['flame', 'Seriya', d.streak, 'kun ketma-ket'], ['today', 'Rejadagi ishlar', sum('own'), 'bajarildi']];
-  const report = `📊 ${u.name} — INTIZOM haftalik natija\n• Coin: ${coins}${delta != null ? ` (${delta >= 0 ? '+' : ''}${delta}% o‘tgan haftaga nisbatan)` : ''}\n• Odatlar: ${sum('habits')} marta\n• Fokus: ${sum('focus')} daqiqa\n• Ustoz vazifalari: ${sum('subs')} ta${d.avgGrade ? `, o‘rtacha baho ${d.avgGrade}` : ''}\n• Seriya: ${d.streak} kun · ${d.level.n}-daraja (${d.level.name})`;
+  const report = `📊 ${u.name} — INTIZOM haftalik natija\n• Coin: ${coins}${delta != null ? ` (${delta >= 0 ? '+' : ''}${delta}% o‘tgan haftaga nisbatan)` : ''}\n• Odatlar: ${sum('habits')} marta\n• Fokus: ${sum('focus')} daqiqa\n• Ustoz vazifalari: ${sum('subs')} ta${d.avgGrade ? `, o‘rtacha baho ${d.avgGrade}` : ''}\n• Seriya: ${d.streak} kun · ${d.level.n}-daraja (${d.level.name})` + (d.goal ? `\n• Maqsad: ${d.goal.title} (bosqichlar ${d.goal.msDone}/${d.goal.msTotal}, ${d.goal.daysLeft} kun qoldi)` : '');
   return <>
     <main className="page">
       <div className="row"><Back href="/" /><div className="grow"><h1>Haftalik natija</h1><div className="small mute">Oxirgi 7 kun</div></div></div>
@@ -167,6 +229,7 @@ export function Stats() {
         })}</div>
       </div>
       <div className="tiles">{tiles.map(([i, n, v, sub]) => <div key={n} className="card stile"><span className="mi mute small"><Ic n={i} s={15} />{n}</span><b>{String(v)}</b><span className="tiny mute">{sub}</span></div>)}</div>
+      <WeekCard d={d} u={u} refCode={me.ref} origin={origin} />
       <LevelCard lv={d.level} />
       <div className="card stack"><b>Ota-onaga yoki ustozga yuborish</b><div className="small mute">Natijangizni bir bosishda ulashing. Yaqinlaringiz rivojingizni ko‘rib turadi.</div>
         <div className="reportbox small">{report}</div>
