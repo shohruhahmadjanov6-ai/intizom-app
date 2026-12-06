@@ -26,7 +26,8 @@ export default function Auth({ onDone }) {
     ss('iz_ref', null);
     if (reg && refCode) toast('Xush kelibsiz! +100 coin bonus', true);
     const pending = ss('iz_join');
-    const to = pending ? '/ulanish/' + pending : reg && role === 'teacher' ? '/ustoz-kodi' : reg && role === 'student' ? '/ulanish' : r.user.role === 'teacher' ? '/xabarlar' : '/';
+    // Yangi o'quvchi va "o'zim uchun" foydalanuvchi avval maqsad so'rovnomasidan o'tadi (ustozga ulanish keyin, Bugun ekranidan)
+    const to = pending ? '/ulanish/' + pending : reg && role === 'teacher' ? '/ustoz-kodi' : reg ? '/maqsad/yangi' : r.user.role === 'teacher' ? '/xabarlar' : '/';
     await onDone(); router.push(to);
   }); };
   const inp = (k, props) => <input className="input" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} {...props} />;
