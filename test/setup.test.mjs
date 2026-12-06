@@ -77,6 +77,28 @@ test('Profil → Sozlamalar → Admin: faqat egaga, kod bilan, manzil har safar'
   assert.equal((await req('GET', '/api/owner')).status, 401);
 });
 
+test('PIN esdan chiqdimi: faqat ega, admin kodi bilan, urinishlar cheklangan', async () => {
+  const R = (b, ip) => fetch(base + '/api/owner/reset-pin', { method: 'POST', headers: { 'X-Intizom': '1', 'Content-Type': 'application/json', 'X-Real-IP': ip || '10.0.0.1' }, body: JSON.stringify(b) })
+    .then(async (r) => ({ status: r.status, data: await r.json(), headers: r.headers }));
+  const own = { phone: '+998901110000', code: 'uzun-maxfiy-kod-1', pin: '5678', pin2: '5678' };
+  const old = await req('POST', '/api/login', { phone: own.phone, pin: '1234' }); const oldCk = old.headers.getSetCookie()[0].split(';')[0];
+  assert.equal((await R({ ...own, code: 'xato-kod-xato' })).status, 400, 'xato admin kodi');
+  assert.equal((await R({ ...own, phone: '+998902220000' })).status, 400, 'boshqa (ega bo‘lmagan) hisob uchun ishlamaydi');
+  assert.equal((await R({ ...own, phone: '+998909999999' })).status, 400, 'yo‘q raqam');
+  assert.equal((await R({ ...own, pin: '12', pin2: '12' })).status, 400);
+  assert.equal((await R({ ...own, pin2: '0000' })).status, 400, 'PINlar bir xil emas');
+  const ok = await R(own, '10.0.0.2'); assert.equal(ok.status, 200); assert.equal(ok.data.user.name, 'Ega');
+  assert.match(ok.headers.getSetCookie()[0], /^iz_s=/, 'darhol kiradi');
+  assert.equal((await req('GET', '/api/me', null, oldCk)).status, 401, 'eski sessiyalar yopiladi');
+  assert.equal((await req('POST', '/api/login', { phone: own.phone, pin: '1234' })).status, 401, 'eski PIN ishlamaydi');
+  assert.equal((await req('POST', '/api/login', { phone: own.phone, pin: '5678' })).status, 200, 'yangi PIN ishlaydi');
+  assert.equal((await req('POST', '/api/login', { phone: '+998902220000', pin: '1234' })).status, 200, 'mehmon PINi o‘zgarmagan');
+  // Brute force: bir IPdan 5 tadan ko'p urinish bloklanadi (to'g'ri kod bilan ham)
+  let last; for (let i = 0; i < 6; i++) last = await R({ ...own, code: 'taxmin-' + i }, '10.0.0.3');
+  assert.equal(last.status, 429);
+  assert.equal((await R(own, '10.0.0.3')).status, 429);
+});
+
 test('do‘st taklifi: avval olinmay qolgan +200 bir marta beriladi', async () => {
   const reg = async (b) => { const r = await req('POST', '/api/register', { pin: '1234', role: 'self', ...b }); return r.headers.getSetCookie()[0].split(';')[0]; };
   const inv = await reg({ name: 'Taklifchi', phone: '+998903000001' });

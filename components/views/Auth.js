@@ -17,14 +17,17 @@ export default function Auth({ onDone }) {
   const [lastPhone] = useState(() => ls('iz_phone') || '');
   const [mode, setModeS] = useState(() => (refCode ? 'reg' : ss('iz_mode') || (lastPhone ? 'login' : 'reg')));
   const [role, setRole] = useState('student');
-  const [f, setF] = useState({ name: '', phone: lastPhone, pin: '' });
+  const [f, setF] = useState({ name: '', phone: lastPhone, pin: '', code: '', pin2: '' });
+  const [forgot, setForgot] = useState(false);
   const { busy, err, setErr, run } = useAction();
-  const setMode = (m) => { setModeS(m); ss('iz_mode', m); setErr(''); };
+  const setMode = (m) => { setModeS(m); ss('iz_mode', m); setErr(''); setForgot(false); };
   const reg = mode === 'reg';
 
   const submit = (ev) => { ev.preventDefault(); run(async () => {
     const r = reg ? await api('POST', '/api/register', { name: f.name, phone: f.phone, pin: f.pin, role, ref: refCode || undefined })
+      : forgot ? await api('POST', '/api/owner/reset-pin', { phone: f.phone, code: f.code, pin: f.pin, pin2: f.pin2 })
       : await api('POST', '/api/login', { phone: f.phone, pin: f.pin });
+    if (forgot) toast('Yangi PIN saqlandi', true);
     ss('iz_ref', null); ss('iz_mode', null); ls('iz_phone', r.user.phone);
     const fresh = reg && !r.existing;
     if (r.existing) toast('Hisobingiz topildi, xush kelibsiz!');
@@ -63,12 +66,20 @@ export default function Auth({ onDone }) {
             {role === 'teacher' ? <div className="card violet small">Ustoz paneli admin bergan kod bilan ochiladi. Kodingiz bo‘lmasa, keyingi qadamda adminga yozasiz.</div> : null}
           </> : <>
             <label className="field">Telefon raqam{inp('phone', { type: 'tel', autoComplete: 'tel', placeholder: '+998 90 123 45 67', inputMode: 'tel' })}</label>
-            <label className="field">PIN kod{inp('pin', { type: 'password', inputMode: 'numeric', autoComplete: 'current-password', placeholder: '4–6 ta raqam', maxLength: 6 })}</label>
-            <div className="small mute">PIN esdan chiqdimi? Admin bilan bog‘laning, u yangisini beradi.</div>
+            {forgot ? <>
+              <div className="card violet small">Bu yo‘l faqat sayt egasi (admin) uchun. Oddiy foydalanuvchi bo‘lsangiz, admin bilan bog‘laning: u yangi PIN beradi.</div>
+              <label className="field">Admin kodi{inp('code', { type: 'password', autoComplete: 'off', placeholder: 'Admin kodingiz', maxLength: 200 })}</label>
+              <label className="field">Yangi PIN{inp('pin', { type: 'password', inputMode: 'numeric', autoComplete: 'new-password', placeholder: '4–6 ta raqam', maxLength: 6 })}</label>
+              <label className="field">Yangi PIN (yana bir bor){inp('pin2', { type: 'password', inputMode: 'numeric', autoComplete: 'new-password', placeholder: '4–6 ta raqam', maxLength: 6 })}</label>
+              <button type="button" className="linkbtn small" onClick={() => { setForgot(false); setErr(''); }}>Orqaga: PIN bilan kirish</button>
+            </> : <>
+              <label className="field">PIN kod{inp('pin', { type: 'password', inputMode: 'numeric', autoComplete: 'current-password', placeholder: '4–6 ta raqam', maxLength: 6 })}</label>
+              <button type="button" className="linkbtn small" onClick={() => { setForgot(true); setErr(''); setF({ ...f, pin: '', pin2: '', code: '' }); }}>PIN esdan chiqdimi?</button>
+            </>}
           </>}
         </div>
         <Err>{err}</Err>
-        <button className="btn block" type="submit" disabled={busy}>{reg ? 'Davom etish' : 'Kirish'}</button>
+        <button className="btn block" type="submit" disabled={busy}>{reg ? 'Davom etish' : forgot ? 'Yangi PIN saqlash' : 'Kirish'}</button>
       </form>
     </div>
   );
