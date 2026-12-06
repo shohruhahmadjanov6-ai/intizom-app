@@ -336,3 +336,24 @@ test('profil rasmi: yuklash, hamma joyda ko‘rinadi, almashtirish va o‘chiris
   assert.equal((await stu.get('/api/me')).data.user.av, null);
   assert.equal((await teacher.get(`/api/avatars/${me.id}`)).status, 404);
 });
+
+test('chiqib, raqam va PIN bilan qayta kirsa o‘sha hisob ochiladi', async () => {
+  const c = new Client();
+  const reg = await c.post('/api/register', { name: 'Qaytuvchi', phone: '+998 93 444 55 66', pin: '2468', role: 'self' }); assert.equal(reg.status, 200);
+  const id = reg.data.user.id;
+  const it = await c.post('/api/items', { title: 'Yugurish', kind: 'habit' }); await c.post(`/api/items/${it.data.id}/toggle`);
+  const before = (await c.get('/api/me')).data.user; assert.equal(before.coins, 3);
+  assert.equal((await c.post('/api/logout')).status, 200);
+  assert.equal((await c.get('/api/me')).status, 401, 'chiqqandan keyin sessiya yo‘q');
+  // "Kirish" orqali, raqam boshqa ko'rinishda yozilsa ham
+  const li = await c.post('/api/login', { phone: '934445566', pin: '2468' }); assert.equal(li.status, 200); assert.equal(li.data.user.id, id);
+  const me = (await c.get('/api/me')).data.user; assert.equal(me.coins, 3); assert.equal(me.name, 'Qaytuvchi');
+  await c.post('/api/logout');
+  // Adashib "Ro'yxatdan o'tish"ga yozsa ham, to'g'ri PIN bilan o'sha hisobga kiradi, yangi hisob ochilmaydi
+  const again = await c.post('/api/register', { name: 'Boshqa ism', phone: '+998934445566', pin: '2468', role: 'student' });
+  assert.equal(again.status, 200); assert.equal(again.data.existing, true); assert.equal(again.data.user.id, id);
+  assert.equal(again.data.user.name, 'Qaytuvchi'); assert.equal(again.data.user.coins, 3, 'bonus yoki yangi hisob yo‘q');
+  // Noto'g'ri PIN bilan hisobga kirib bo'lmaydi
+  const wrong = await new Client().post('/api/register', { name: 'Begona', phone: '+998934445566', pin: '1357' }); assert.equal(wrong.status, 409);
+  assert.equal((await new Client().post('/api/login', { phone: '+998934445566', pin: '1357' })).status, 401);
+});
